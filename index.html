@@ -1,0 +1,1128 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>MAFIA LIFE — Open World</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:white;font-family:Arial,sans-serif}
+#game{position:fixed;inset:0}
+canvas{display:block}
+.topbar{position:absolute;z-index:3;top:15px;left:18px;right:18px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.brand{margin-right:auto;text-shadow:0 2px 12px #000}
+.brand-name{font-weight:950;font-size:27px;letter-spacing:3px}
+.brand-name span,#loading span{color:#e8ad45}
+.brand-sub{font-size:9px;letter-spacing:2px;color:#d5dce0;margin-top:4px}
+.stat{padding:9px 12px;min-width:103px;background:#07111cdd;border:1px solid #ffffff35;border-radius:7px}
+.stat small{display:block;color:#e8ad45;font-size:9px;letter-spacing:1.4px;margin-bottom:4px}
+.stat strong{font-size:14px}
+#mission{position:absolute;top:94px;left:18px;width:245px;padding:12px 14px;background:#07111ce8;border:1px solid #ffffff30;border-left:3px solid #e8ad45;border-radius:6px;display:flex;flex-direction:column;gap:5px}
+#mission small{font-size:9px;letter-spacing:1.5px;color:#e8ad45}
+#mission strong{font-size:13px}
+#mission span{font-size:11px;color:#d3d9dd;line-height:1.4}
+#mission b{font-size:10px;color:#f2c77b}
+#minimap{position:absolute;top:94px;right:18px;width:165px;height:165px;border:2px solid #ffffffa0;border-radius:50%;background:#07111ce8}
+#controls{position:absolute;left:17px;bottom:17px;padding:11px 13px;background:#07111ce8;border:1px solid #ffffff30;border-radius:7px;display:flex;flex-direction:column;gap:5px;font-size:10px;line-height:1.3}
+#controls b{color:#e8ad45;letter-spacing:1.4px;margin-bottom:2px}
+kbd{display:inline-block;min-width:20px;text-align:center;padding:2px 5px;background:#26333e;border:1px solid #65717a;border-radius:3px;font:inherit}
+#hint,#toast{position:absolute;left:50%;transform:translateX(-50%);bottom:23px;background:#07111ce8;border:1px solid #ffffff40;border-radius:6px;padding:10px 15px;font-size:11px;text-align:center}
+#toast{bottom:70px;color:#ffdf9c;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+#loading{position:absolute;z-index:10;inset:0;background:#101820;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;font-weight:950;letter-spacing:5px;transition:opacity .45s}
+#loading small{margin-top:10px;padding:0 22px;text-align:center;color:#aeb9c0;font-size:10px;letter-spacing:2px;line-height:1.6}
+#loading.hide{opacity:0;pointer-events:none}
+#assetStatus{position:absolute;right:18px;bottom:18px;color:#c9d2d8;background:#07111cbb;border:1px solid #ffffff25;border-radius:5px;padding:7px 9px;font-size:9px;letter-spacing:.7px;max-width:230px;text-align:right}
+@media(max-width:650px){
+.topbar{top:8px;left:8px;right:8px;gap:5px;flex-wrap:wrap}
+.brand-name{font-size:20px}
+.stat{min-width:72px;padding:7px}
+.stat strong{font-size:11px}
+#mission{top:82px;left:8px;width:185px;padding:9px}
+#minimap{top:82px;right:8px;width:112px;height:112px}
+#controls{left:8px;bottom:8px;padding:8px;font-size:9px}
+#hint{left:auto;right:8px;bottom:8px;transform:none;max-width:43%}
+#assetStatus{right:8px;bottom:158px;max-width:125px;font-size:8px}
+}
+</style>
+
+<script type="importmap">
+{
+"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+}
+}
+</script>
+</head>
+
+<body>
+<div id="game">
+
+<div class="topbar">
+<div class="brand">
+<div class="brand-name">MAFIA <span>LIFE</span></div>
+<div class="brand-sub">OPEN WORLD · CITY ROLEPLAY</div>
+</div>
+<div class="stat"><small>CASH</small><strong id="cash">$2,500</strong></div>
+<div class="stat"><small>DISTRICT</small><strong id="district">DOWNTOWN</strong></div>
+<div class="stat"><small>VEHICLE</small><strong id="vehicleName">ON FOOT</strong></div>
+</div>
+
+<div id="mission">
+<small>YOUR FIRST JOB</small>
+<strong id="missionTitle">A NEW BEGINNING</strong>
+<span id="missionText">Walk to the gold marker in the plaza.</span>
+<b id="missionReward">REWARD: $500</b>
+</div>
+
+<canvas id="minimap" width="180" height="180"></canvas>
+<div id="hint">Loading the city and 3D models...</div>
+<div id="toast"></div>
+
+<div id="controls">
+<b>CONTROLS</b>
+<span><kbd>W A S D</kbd> Walk / drive</span>
+<span><kbd>SHIFT</kbd> Run</span>
+<span><kbd>SPACE</kbd> Jump / handbrake</span>
+<span><kbd>E</kbd> Enter / exit vehicle · interact</span>
+<span><kbd>MOUSE</kbd> Look around</span>
+<span><kbd>ESC</kbd> Release mouse</span>
+</div>
+
+<div id="assetStatus">3D ASSETS: LOADING</div>
+<div id="loading">MAFIA <span>LIFE</span>
+<small id="loadText">LOADING CITY ASSETS…<br>Keep your internet connection on.</small>
+</div>
+
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
+
+// MAFIA LIFE — complete one-file playable prototype.
+// 3D character, building and vehicle models are loaded from CC0 assets.
+
+const $=id=>document.getElementById(id);
+
+const MODEL={
+person0:'https://tevy.dev/models/casual-walker/v1/lod0.glb',
+person1:'https://tevy.dev/models/casual-walker/v1/lod1.glb',
+muscle:'https://tevy.dev/models/muscle-car/v1/lod1.glb',
+sedan:'https://tevy.dev/models/family-sedan/v1/lod1.glb',
+suv:'https://tevy.dev/models/suv/v1/lod1.glb',
+office:'https://tevy.dev/models/office-tower/v2/lod1.glb',
+mixed:'https://tevy.dev/models/mixed-tenant-block/v1/lod1.glb',
+pencil:'https://tevy.dev/models/pencil-building/v1/lod1.glb'
+};
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9eafba);
+scene.fog=new THREE.Fog(0x9eafba,115,360);
+
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,800);
+
+const renderer=new THREE.WebGLRenderer({
+antialias:true,
+powerPreference:'high-performance'
+});
+
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+
+$('game').prepend(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xddeeff,0x526052,1.65));
+
+const sun=new THREE.DirectionalLight(0xffedcf,2.35);
+sun.position.set(-70,110,55);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-150;
+sun.shadow.camera.right=150;
+sun.shadow.camera.top=150;
+sun.shadow.camera.bottom=-150;
+sun.shadow.bias=-0.00015;
+scene.add(sun);
+
+const ktx2=new KTX2Loader()
+.setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/basis/')
+.detectSupport(renderer);
+
+const loader=new GLTFLoader()
+.setKTX2Loader(ktx2)
+.setMeshoptDecoder(MeshoptDecoder);
+
+const material=(color,roughness=.82,metalness=0)=>
+new THREE.MeshStandardMaterial({color,roughness,metalness});
+
+const obstacles=[];
+
+function addBox(parent,w,h,d,mat,x,y,z,collision=false){
+const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+m.position.set(x,y,z);
+m.castShadow=true;
+m.receiveShadow=true;
+parent.add(m);
+
+if(collision){
+obstacles.push({
+minX:x-w/2,
+maxX:x+w/2,
+minZ:z-d/2,
+maxZ:z+d/2
+});
+}
+return m;
+}
+
+function collides(p,r=.5){
+return obstacles.some(o=>
+p.x+r>o.minX&&p.x-r<o.maxX&&
+p.z+r>o.minZ&&p.z-r<o.maxZ
+);
+}
+
+function addCollisionFromObject(object){
+const b=new THREE.Box3().setFromObject(object);
+if(Number.isFinite(b.min.x)&&Number.isFinite(b.max.x)){
+obstacles.push({
+minX:b.min.x,
+maxX:b.max.x,
+minZ:b.min.z,
+maxZ:b.max.z
+});
+}
+}
+
+function centreOnGround(model){
+const b=new THREE.Box3().setFromObject(model);
+const c=b.getCenter(new THREE.Vector3());
+
+model.position.x-=c.x;
+model.position.z-=c.z;
+model.position.y-=b.min.y;
+
+model.traverse(o=>{
+if(o.isMesh){
+o.castShadow=true;
+o.receiveShadow=true;
+if(o.material){
+if(Array.isArray(o.material)){
+o.material.forEach(m=>{
+if(m.map)m.map.colorSpace=THREE.SRGBColorSpace;
+});
+}else if(o.material.map){
+o.material.map.colorSpace=THREE.SRGBColorSpace;
+}
+}
+}
+});
+return model;
+}
+
+async function loadGLB(url){
+return (await loader.loadAsync(url)).scene;
+}
+
+// Fallback if the internet model is unavailable.
+function fallbackHuman(){
+const g=new THREE.Group();
+const skin=material(0xa86c4b);
+const shirt=material(0x263f5b);
+const pants=material(0x202832);
+
+const torso=new THREE.Mesh(
+new THREE.CapsuleGeometry(.3,.65,5,10),shirt
+);
+torso.position.y=1.25;
+g.add(torso);
+
+const head=new THREE.Mesh(
+new THREE.SphereGeometry(.235,18,14),skin
+);
+head.position.y=2.03;
+g.add(head);
+
+for(const x of [-.17,.17]){
+const leg=new THREE.Mesh(
+new THREE.CapsuleGeometry(.12,.48,4,8),pants
+);
+leg.position.set(x,.48,0);
+g.add(leg);
+}
+return g;
+}
+
+// Character model and animation system.
+function makeActor(template,clips,scale=1){
+
+const model=template?cloneSkeleton(template):fallbackHuman();
+
+const bounds=new THREE.Box3().setFromObject(model);
+const size=bounds.getSize(new THREE.Vector3());
+
+if(size.y>0)model.scale.setScalar(1.78/size.y);
+
+const fit=new THREE.Box3().setFromObject(model);
+const center=fit.getCenter(new THREE.Vector3());
+
+model.position.set(-center.x,-fit.min.y,-center.z);
+
+const root=new THREE.Group();
+root.add(model);
+root.scale.setScalar(scale);
+
+let mixer=null;
+const actions={};
+
+if(template&&clips.length){
+
+mixer=new THREE.AnimationMixer(model);
+
+const find=re=>clips.find(c=>re.test(c.name));
+
+const idle=find(/idle|stand/i);
+const walk=find(/walk/i);
+const wave=find(/wave/i);
+const look=find(/look/i);
+
+if(idle)actions.idle=mixer.clipAction(idle);
+if(walk)actions.walk=mixer.clipAction(walk);
+if(wave)actions.wave=mixer.clipAction(wave);
+if(look)actions.look=mixer.clipAction(look);
+
+if(!actions.idle&&actions.walk)actions.idle=actions.walk;
+if(!actions.walk&&actions.idle)actions.walk=actions.idle;
+}
+
+root.userData.actor={mixer,actions,current:null};
+setActorMode(root,'idle');
+return root;
+}
+
+function setActorMode(root,mode){
+const a=root.userData.actor;
+if(!a)return;
+
+const action=a.actions[mode]||a.actions.idle||a.actions.walk;
+
+if(action&&action!==a.current){
+action.reset();
+action.setLoop(THREE.LoopRepeat,Infinity);
+action.fadeIn(.2).play();
+
+if(a.current)a.current.fadeOut(.2);
+a.current=action;
+}
+
+if(action&&mode==='run')action.timeScale=1.65;
+else if(action)action.timeScale=1;
+}
+
+function updateActor(root,dt,mode){
+const a=root.userData.actor;
+if(a.mixer){
+setActorMode(root,mode);
+a.mixer.update(dt);
+}
+}
+
+// ================= CITY =================
+
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(380,380),
+material(0x596b4d)
+);
+
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.08;
+ground.receiveShadow=true;
+scene.add(ground);
+
+const asphalt=material(0x303438);
+const pavement=material(0x9b9b94);
+const paint=material(0xe4d7ad);
+const roadCentres=[-120,-60,0,60,120];
+
+for(const c of roadCentres){
+
+let r=new THREE.Mesh(
+new THREE.PlaneGeometry(16,360),asphalt
+);
+r.rotation.x=-Math.PI/2;
+r.position.set(c,.003,0);
+scene.add(r);
+
+r=new THREE.Mesh(
+new THREE.PlaneGeometry(360,16),asphalt
+);
+r.rotation.x=-Math.PI/2;
+r.position.set(0,.004,c);
+scene.add(r);
+
+for(const s of [-1,1]){
+
+r=new THREE.Mesh(
+new THREE.PlaneGeometry(360,2.6),pavement
+);
+r.rotation.x=-Math.PI/2;
+r.position.set(0,.015,c+s*9.2);
+scene.add(r);
+
+r=new THREE.Mesh(
+new THREE.PlaneGeometry(2.6,360),pavement
+);
+r.rotation.x=-Math.PI/2;
+r.position.set(c+s*9.2,.016,0);
+scene.add(r);
+}
+
+for(let k=-20;k<20;k++){
+addBox(scene,.14,.015,3.2,paint,c,.024,k*8);
+addBox(scene,3.2,.015,.14,paint,k*8,.025,c);
+}
+}
+
+// Background skyline.
+const bgPalette=[
+0x777d80,0x8c8173,0x9a9b95,0x566a75,0x86766d
+];
+
+for(let x=-2;x<=2;x++){
+for(let z=-2;z<=2;z++){
+
+if(Math.abs(x)<=1&&Math.abs(z)<=1)continue;
+
+const px=x*60+30;
+const pz=z*60+30;
+const h=22+((x*x+z*z+4)%5)*8;
+
+addBox(
+scene,18,h,18,
+material(bgPalette[(x-z+10)%bgPalette.length]),
+px,h/2,pz
+);
+}
+}
+
+// Real architectural models.
+const buildingSpecs=[
+{key:'office',pos:[-92,0,-33],scale:.43},
+{key:'office',pos:[34,0,-33],scale:.43},
+{key:'office',pos:[-34,0,34],scale:.43},
+{key:'mixed',pos:[32,0,32],scale:1},
+{key:'mixed',pos:[-92,0,32],scale:1},
+{key:'pencil',pos:[92,0,-32],scale:.8},
+{key:'pencil',pos:[32,0,-92],scale:.8},
+{key:'mixed',pos:[-32,0,92],scale:1}
+];
+
+async function addBuildings(){
+
+const templates={};
+
+for(const key of ['office','mixed','pencil']){
+try{
+templates[key]=await loadGLB(MODEL[key]);
+}catch(e){
+console.warn('Building model failed:',key,e);
+}
+}
+
+for(const spec of buildingSpecs){
+
+if(!templates[spec.key])continue;
+
+const obj=templates[spec.key].clone(true);
+obj.scale.setScalar(spec.scale);
+
+centreOnGround(obj);
+
+obj.position.set(spec.pos[0],0,spec.pos[2]);
+obj.rotation.y=(spec.key==='office'?Math.PI/2:0);
+
+scene.add(obj);
+addCollisionFromObject(obj);
+}
+}
+
+// ================= REAL VEHICLES =================
+
+const carTemplates={};
+
+async function loadVehicleTemplates(){
+for(const key of ['muscle','sedan','suv']){
+try{
+carTemplates[key]=await loadGLB(MODEL[key]);
+}catch(e){
+console.warn('Vehicle model failed:',key,e);
+}
+}
+}
+
+function makeCarFallback(){
+
+const g=new THREE.Group();
+const red=material(0x8f2028,.28,.6);
+const glassMat=material(0x263f51,.2,.25);
+const tyre=material(0x151719,.5);
+
+addBox(g,2.05,.7,4.65,red,0,.76,0);
+addBox(g,1.72,.76,2.15,glassMat,0,1.47,-.25);
+
+for(const s of [-1,1]){
+for(const z of [-1.48,1.48]){
+const w=new THREE.Mesh(
+new THREE.CylinderGeometry(.42,.42,.28,20),tyre
+);
+w.rotation.z=Math.PI/2;
+w.position.set(s*1.04,.44,z);
+g.add(w);
+}
+}
+return g;
+}
+
+function buildVehicle(key,position,playerOwned=false){
+
+const root=new THREE.Group();
+root.position.set(position[0],0,position[1]);
+
+const template=carTemplates[key];
+const model=template?template.clone(true):makeCarFallback();
+
+if(template)centreOnGround(model);
+
+root.add(model);
+scene.add(root);
+
+const wheelNodes=[];
+model.traverse(o=>{
+if(/wheel_(fl|fr|rl|rr)/i.test(o.name)){
+wheelNodes.push(o);
+}
+});
+
+return {root,model,key,playerOwned,wheelNodes,speed:0};
+}
+
+// ================= REAL CHARACTERS =================
+
+let personTemplate=null;
+let personClips=[];
+let pedTemplate=null;
+let pedClips=[];
+
+async function loadCharacters(){
+
+try{
+const gltf=await loader.loadAsync(MODEL.person0);
+personTemplate=gltf.scene;
+personClips=gltf.animations||[];
+}catch(e){
+console.warn('Player model unavailable; using fallback.',e);
+}
+
+try{
+const gltf=await loader.loadAsync(MODEL.person1);
+pedTemplate=gltf.scene;
+pedClips=gltf.animations||personClips;
+}catch(e){
+pedTemplate=personTemplate;
+pedClips=personClips;
+}
+}
+
+$('loadText').innerHTML=
+'LOADING REALISTIC CHARACTER, CARS AND BUILDINGS…<br>Please keep internet connected.';
+
+await Promise.all([
+loadCharacters(),
+loadVehicleTemplates(),
+addBuildings()
+]);
+
+const player={
+group:makeActor(personTemplate,personClips,1),
+velocity:new THREE.Vector3(),
+vy:0,
+onGround:true
+};
+
+player.group.position.set(0,0,4);
+scene.add(player.group);
+
+// Vehicles: a muscle car, family sedan and SUV.
+const vehicles=[
+buildVehicle('muscle',[8,5],true),
+buildVehicle('sedan',[-5,28],false),
+buildVehicle('suv',[58,-10],false),
+buildVehicle('muscle',[-58,10],false)
+];
+
+let activeCar=vehicles[0];
+
+// Pedestrians.
+const routeLoops=[
+[[-52,-52],[-10,-52],[-10,-10],[-52,-10]],
+[[10,-52],[52,-52],[52,-10],[10,-10]],
+[[-52,10],[-10,10],[-10,52],[-52,52]],
+[[10,10],[52,10],[52,52],[10,52]],
+[[-112,-52],[-72,-52],[-72,-10],[-112,-10]],
+[[72,10],[112,10],[112,52],[72,52]]
+];
+
+const pedestrians=[];
+
+for(let i=0;i<14;i++){
+
+const route=routeLoops[i%routeLoops.length].map(
+([x,z])=>new THREE.Vector3(
+x+(i%2?1:-1)*.55,
+0,
+z+(i%3)*.4
+)
+);
+
+const g=makeActor(
+pedTemplate||personTemplate,
+pedClips,
+.83+(i%3)*.045
+);
+
+g.position.copy(route[i%route.length]);
+scene.add(g);
+
+pedestrians.push({
+group:g,
+route,
+index:(i+1)%route.length,
+speed:1.05+(i%4)*.12,
+pause:(i%4)*.28
+});
+}
+
+// Mission marker.
+const plaza=new THREE.Mesh(
+new THREE.CircleGeometry(8,40),
+material(0x777f73)
+);
+
+plaza.rotation.x=-Math.PI/2;
+plaza.position.set(-27,.03,-27);
+scene.add(plaza);
+
+const marker=new THREE.Group();
+
+const ring=new THREE.Mesh(
+new THREE.TorusGeometry(1.35,.12,8,32),
+new THREE.MeshBasicMaterial({color:0xffc34e})
+);
+
+ring.rotation.x=Math.PI/2;
+ring.position.y=.15;
+marker.add(ring);
+
+const beam=new THREE.Mesh(
+new THREE.CylinderGeometry(.08,.4,4,12,1,true),
+new THREE.MeshBasicMaterial({
+color:0xffc34e,
+transparent:true,
+opacity:.28
+})
+);
+
+beam.position.y=2;
+marker.add(beam);
+marker.position.set(-27,0,-27);
+scene.add(marker);
+
+// ================= INPUT =================
+
+const keys=new Set();
+
+let pointerLocked=false;
+let mouseX=0;
+let mouseY=0;
+let cameraYaw=Math.PI;
+let cameraPitch=.16;
+let inCar=false;
+let eWasDown=false;
+
+window.addEventListener('keydown',e=>{
+keys.add(e.code);
+if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){
+e.preventDefault();
+}
+});
+
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>keys.clear());
+
+renderer.domElement.addEventListener('click',()=>{
+renderer.domElement.requestPointerLock?.();
+});
+
+document.addEventListener('pointerlockchange',()=>{
+pointerLocked=document.pointerLockElement===renderer.domElement;
+});
+
+document.addEventListener('mousemove',e=>{
+if(pointerLocked){
+mouseX+=e.movementX;
+mouseY+=e.movementY;
+}
+});
+
+const down=k=>keys.has(k);
+
+let cash=2500;
+let missionDone=false;
+let toastTimer=0;
+
+function toast(t){
+$('toast').textContent=t;
+$('toast').classList.add('show');
+toastTimer=2.6;
+}
+
+function updateCash(){
+$('cash').textContent='$'+cash.toLocaleString('en-US');
+}
+
+// ================= PLAYER MOVEMENT =================
+
+function updatePlayer(dt){
+
+const f=(down('KeyW')?1:0)-(down('KeyS')?1:0);
+const s=(down('KeyD')?1:0)-(down('KeyA')?1:0);
+
+const forward=new THREE.Vector3(
+-Math.sin(cameraYaw),0,-Math.cos(cameraYaw)
+);
+
+const right=new THREE.Vector3(
+Math.cos(cameraYaw),0,-Math.sin(cameraYaw)
+);
+
+const move=forward.multiplyScalar(f).add(
+right.multiplyScalar(s)
+);
+
+let mode='idle';
+
+if(move.lengthSq()>0){
+
+move.normalize();
+
+const running=down('ShiftLeft')||down('ShiftRight');
+const speed=running?7.2:4.6;
+
+player.velocity.x=THREE.MathUtils.damp(
+player.velocity.x,move.x*speed,11,dt
+);
+
+player.velocity.z=THREE.MathUtils.damp(
+player.velocity.z,move.z*speed,11,dt
+);
+
+player.group.rotation.y=Math.atan2(move.x,move.z);
+
+mode=running?'run':'walk';
+
+}else{
+
+player.velocity.x=THREE.MathUtils.damp(
+player.velocity.x,0,9,dt
+);
+
+player.velocity.z=THREE.MathUtils.damp(
+player.velocity.z,0,9,dt
+);
+}
+
+if(down('Space')&&player.onGround){
+player.vy=5.8;
+player.onGround=false;
+}
+
+player.vy-=17*dt;
+
+const nx=player.group.position.clone();
+nx.x+=player.velocity.x*dt;
+
+if(!collides(nx,.48)){
+player.group.position.x=nx.x;
+}else{
+player.velocity.x=0;
+}
+
+const nz=player.group.position.clone();
+nz.z+=player.velocity.z*dt;
+
+if(!collides(nz,.48)){
+player.group.position.z=nz.z;
+}else{
+player.velocity.z=0;
+}
+
+player.group.position.y+=player.vy*dt;
+
+if(player.group.position.y<=0){
+player.group.position.y=0;
+player.vy=0;
+player.onGround=true;
+}
+
+player.group.position.x=THREE.MathUtils.clamp(
+player.group.position.x,-165,165
+);
+
+player.group.position.z=THREE.MathUtils.clamp(
+player.group.position.z,-165,165
+);
+
+updateActor(
+player.group,
+dt,
+player.onGround?mode:'idle'
+);
+}
+
+// ================= CAR DRIVING =================
+
+function updateCar(dt,v){
+
+const throttle=(down('KeyW')?1:0)-(down('KeyS')?1:0);
+const steer=(down('KeyD')?1:0)-(down('KeyA')?1:0);
+
+v.speed=THREE.MathUtils.clamp(
+v.speed+throttle*14*dt,-8,28
+);
+
+if(!throttle){
+v.speed=THREE.MathUtils.damp(v.speed,0,1.1,dt);
+}
+
+if(down('Space')){
+v.speed=THREE.MathUtils.damp(v.speed,0,7,dt);
+}
+
+v.root.rotation.y+=
+steer*1.35*
+THREE.MathUtils.clamp(Math.abs(v.speed)/8,0,1)*
+dt*Math.sign(v.speed||1);
+
+const forward=new THREE.Vector3(
+Math.sin(v.root.rotation.y),
+0,
+Math.cos(v.root.rotation.y)
+);
+
+const next=v.root.position.clone().addScaledVector(
+forward,v.speed*dt
+);
+
+if(!collides(next,1.5)){
+v.root.position.copy(next);
+}else{
+v.speed*=-.12;
+}
+
+for(const wheel of v.wheelNodes){
+wheel.rotation.x+=v.speed*dt*1.8;
+}
+}
+
+// ================= PEDESTRIANS =================
+
+function updatePedestrians(dt){
+
+for(const p of pedestrians){
+
+if(p.pause>0){
+p.pause-=dt;
+updateActor(p.group,dt,'idle');
+continue;
+}
+
+const target=p.route[p.index];
+
+const dx=target.x-p.group.position.x;
+const dz=target.z-p.group.position.z;
+const d=Math.hypot(dx,dz);
+
+if(d<.65){
+p.index=(p.index+1)%p.route.length;
+p.pause=.3+(p.index%3)*.35;
+updateActor(p.group,dt,'idle');
+continue;
+}
+
+const vx=dx/d*p.speed;
+const vz=dz/d*p.speed;
+
+p.group.position.x+=vx*dt;
+p.group.position.z+=vz*dt;
+p.group.rotation.y=Math.atan2(vx,vz);
+
+updateActor(p.group,dt,'walk');
+}
+}
+
+// ================= INTERACTIONS =================
+
+function nearestVehicle(){
+
+let best=null;
+let dist=Infinity;
+
+for(const v of vehicles){
+const d=player.group.position.distanceTo(v.root.position);
+
+if(d<dist){
+dist=d;
+best=v;
+}
+}
+
+return {vehicle:best,distance:dist};
+}
+
+function interact(){
+
+const nearest=nearestVehicle();
+const nearCar=!inCar&&nearest.distance<5.8;
+
+const nearJob=
+!missionDone&&
+!inCar&&
+player.group.position.distanceTo(marker.position)<4.7;
+
+if(down('KeyE')&&!eWasDown){
+
+if(inCar){
+
+inCar=false;
+player.group.visible=true;
+
+player.group.position.copy(
+activeCar.root.position
+).add(new THREE.Vector3(2.8,0,0));
+
+$('vehicleName').textContent='ON FOOT';
+toast('You left the vehicle.');
+
+}else if(nearCar){
+
+inCar=true;
+activeCar=nearest.vehicle;
+player.group.visible=false;
+
+$('vehicleName').textContent=activeCar.key.toUpperCase();
+toast('You entered the '+activeCar.key+'. Drive with WASD.');
+
+}else if(nearJob){
+
+missionDone=true;
+cash+=500;
+updateCash();
+
+marker.visible=false;
+
+$('missionTitle').textContent='JOB COMPLETED';
+$('missionText').textContent='You completed your first city job.';
+$('missionReward').textContent='REWARD COLLECTED: $500';
+
+toast('Mission complete! You earned $500.');
+
+}else{
+
+toast('Nothing to interact with nearby.');
+}
+}
+
+eWasDown=down('KeyE');
+
+$('hint').textContent=
+inCar?'Press E to leave the vehicle':
+nearCar?'Press E to enter the '+nearest.vehicle.key:
+nearJob?'Press E to collect your first job':
+pointerLocked?'Explore the city and meet people':
+'Click the game to capture your mouse';
+}
+
+// ================= CAMERA =================
+
+const focus=new THREE.Vector3();
+const desired=new THREE.Vector3();
+
+function updateCamera(dt){
+
+const target=inCar?activeCar.root:player.group;
+
+focus.set(
+target.position.x,
+target.position.y+(inCar?1.4:1.48),
+target.position.z
+);
+
+const dist=inCar?10:7.4;
+const h=Math.cos(cameraPitch)*dist;
+
+desired.set(
+focus.x+Math.sin(cameraYaw)*h,
+focus.y+2+Math.sin(cameraPitch)*dist,
+focus.z+Math.cos(cameraYaw)*h
+);
+
+camera.position.lerp(
+desired,
+1-Math.exp(-7*dt)
+);
+
+camera.lookAt(focus);
+}
+
+// ================= MINIMAP =================
+
+function drawMinimap(){
+
+const c=$('minimap');
+const ctx=c.getContext('2d');
+const s=c.width;
+
+ctx.clearRect(0,0,s,s);
+ctx.save();
+
+ctx.beginPath();
+ctx.arc(s/2,s/2,s/2-2,0,Math.PI*2);
+ctx.clip();
+
+ctx.fillStyle='#304337';
+ctx.fillRect(0,0,s,s);
+ctx.fillStyle='#62696b';
+
+for(const r of roadCentres){
+const p=s/2+r*1.05;
+ctx.fillRect(p-4,0,8,s);
+ctx.fillRect(0,p-4,s,8);
+}
+
+const p=inCar?activeCar.root.position:player.group.position;
+
+ctx.fillStyle='#fff';
+ctx.beginPath();
+ctx.arc(s/2,s/2,5,0,Math.PI*2);
+ctx.fill();
+
+ctx.fillStyle='#ffca62';
+ctx.beginPath();
+
+ctx.arc(
+s/2+(-27-p.x)*1.05,
+s/2+(-27-p.z)*1.05,
+4,0,Math.PI*2
+);
+
+ctx.fill();
+ctx.restore();
+}
+
+// ================= GAME START =================
+
+if(innerWidth<900){
+sun.shadow.mapSize.set(1024,1024);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.2));
+}
+
+$('assetStatus').textContent=
+'3D MODELS: '+(personTemplate?'CHARACTER':'CHARACTER FALLBACK')+
+' · '+Object.keys(carTemplates).length+'/3 CARS';
+
+$('loadText').innerHTML=
+'CITY READY · REAL 3D MODELS LOADED<br>Click the game to play.';
+
+$('loading').classList.add('hide');
+
+setTimeout(()=>{
+$('loading')?.remove();
+},900);
+
+const clock=new THREE.Clock();
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+const dt=Math.min(clock.getDelta(),.035);
+
+if(pointerLocked){
+
+cameraYaw-=mouseX*.0024;
+
+cameraPitch=THREE.MathUtils.clamp(
+cameraPitch-mouseY*.0017,
+-.12,.68
+);
+}
+
+mouseX=0;
+mouseY=0;
+
+if(inCar){
+updateCar(dt,activeCar);
+}else{
+updatePlayer(dt);
+}
+
+updatePedestrians(dt);
+interact();
+
+marker.rotation.y+=dt*.8;
+
+updateCamera(dt);
+
+const p=inCar?activeCar.root.position:player.group.position;
+const d=Math.hypot(p.x,p.z);
+
+$('district').textContent=
+d<45?'DOWNTOWN':
+d<105?'MIDTOWN':
+'OUTSKIRTS';
+
+if(toastTimer>0){
+toastTimer-=dt;
+if(toastTimer<=0){
+$('toast').classList.remove('show');
+}
+}
+
+drawMinimap();
+renderer.render(scene,camera);
+}
+
+window.addEventListener('resize',()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+
+updateCash();
+animate();
+
+</script>
+</body>
+</html>
