@@ -3,780 +3,1065 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101820">
-<title>MAFIA LIFE — Open World</title>
+<title>MAFIA LIFE — Lagos City</title>
+
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:white;font-family:Arial,sans-serif}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif;touch-action:none}
 #game{position:fixed;inset:0}
 canvas{display:block}
-.topbar{position:absolute;z-index:3;top:15px;left:18px;right:18px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
-.brand{margin-right:auto;text-shadow:0 2px 12px #000}
-.brand-name{font-weight:950;font-size:27px;letter-spacing:3px}
-.brand-name span,#loading span{color:#e8ad45}
-.brand-sub{font-size:9px;letter-spacing:2px;color:#d5dce0;margin-top:4px}
-.stat{padding:9px 12px;min-width:103px;background:#07111cdd;border:1px solid #ffffff35;border-radius:7px}
-.stat small{display:block;color:#e8ad45;font-size:9px;letter-spacing:1.4px;margin-bottom:4px}
-.stat strong{font-size:14px}
-#mission{position:absolute;top:94px;left:18px;width:245px;padding:12px 14px;background:#07111ce8;border:1px solid #ffffff30;border-left:3px solid #e8ad45;border-radius:6px;display:flex;flex-direction:column;gap:5px}
-#mission small{font-size:9px;letter-spacing:1.5px;color:#e8ad45}
-#mission strong{font-size:13px}
-#mission span{font-size:11px;color:#d3d9dd;line-height:1.4}
-#mission b{font-size:10px;color:#f2c77b}
-#minimap{position:absolute;top:94px;right:18px;width:165px;height:165px;border:2px solid #ffffffa0;border-radius:50%;background:#07111ce8}
-#controls{position:absolute;left:17px;bottom:17px;padding:11px 13px;background:#07111ce8;border:1px solid #ffffff30;border-radius:7px;display:flex;flex-direction:column;gap:5px;font-size:10px;line-height:1.3}
-#controls b{color:#e8ad45;letter-spacing:1.4px;margin-bottom:2px}
-kbd{display:inline-block;min-width:20px;text-align:center;padding:2px 5px;background:#26333e;border:1px solid #65717a;border-radius:3px;font:inherit}
-#hint,#toast{position:absolute;left:50%;transform:translateX(-50%);bottom:23px;background:#07111ce8;border:1px solid #ffffff40;border-radius:6px;padding:10px 15px;font-size:11px;text-align:center}
-#toast{bottom:70px;color:#ffdf9c;opacity:0;transition:opacity .2s;pointer-events:none}
-#toast.show{opacity:1}
-#loading{position:absolute;z-index:10;inset:0;background:#101820;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;font-weight:950;letter-spacing:5px;transition:opacity .45s}
-#loading small{margin-top:10px;padding:0 22px;text-align:center;color:#aeb9c0;font-size:10px;letter-spacing:2px;line-height:1.6}
-#loading.hide{opacity:0;pointer-events:none}
-#assetStatus{position:absolute;right:18px;bottom:18px;color:#c9d2d8;background:#07111cbb;border:1px solid #ffffff25;border-radius:5px;padding:7px 9px;font-size:9px;letter-spacing:.7px;max-width:230px;text-align:right}
-@media(max-width:650px){
-.topbar{top:8px;left:8px;right:8px;gap:5px;flex-wrap:wrap}
-.brand-name{font-size:20px}
-.stat{min-width:72px;padding:7px}
-.stat strong{font-size:11px}
-#mission{top:82px;left:8px;width:185px;padding:9px}
-#minimap{top:82px;right:8px;width:112px;height:112px}
-#controls{left:8px;bottom:8px;padding:8px;font-size:9px}
-#hint{left:auto;right:8px;bottom:8px;transform:none;max-width:43%}
-#assetStatus{right:8px;bottom:158px;max-width:125px;font-size:8px}
+
+#hud{position:absolute;inset:0;pointer-events:none}
+.logo{position:absolute;top:15px;left:18px;font-size:24px;font-weight:900;letter-spacing:3px;text-shadow:0 2px 10px #000}
+.logo span,#loading span{color:#e6aa45}
+.stats{position:absolute;top:14px;right:16px;display:flex;gap:7px}
+.stat{min-width:90px;padding:8px 10px;background:#0b1723dc;border:1px solid #ffffff35;border-radius:8px}
+.stat small{display:block;font-size:9px;color:#e6aa45;letter-spacing:1.2px;margin-bottom:4px}
+.stat strong{font-size:13px}
+
+#mission{position:absolute;left:17px;top:75px;width:225px;padding:11px 13px;background:#0b1723e8;border-left:3px solid #e6aa45;border-radius:6px}
+#mission small{font-size:9px;color:#e6aa45;letter-spacing:1.4px}
+#mission h3{margin:6px 0;font-size:13px}
+#mission p{font-size:11px;color:#d2d9df;line-height:1.4;margin:0}
+
+#mini{position:absolute;right:16px;top:76px;width:135px;height:135px;border:2px solid #ffffffa0;border-radius:50%;background:#0b1723dd}
+
+#hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:9px 13px;border:1px solid #ffffff35;border-radius:7px;background:#0b1723e8;font-size:11px;text-align:center;max-width:45%}
+#controls{position:absolute;left:16px;top:calc(100% - 112px);font-size:9px;line-height:1.6;color:#e2e9ee;text-shadow:0 1px 4px #000}
+#controls b{color:#e6aa45}
+
+.screen{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:linear-gradient(120deg,#07121eef,#172636e9)}
+.panel{width:min(430px,92vw);max-height:90vh;overflow:auto;padding:23px;background:#102030;border:1px solid #ffffff2d;border-radius:18px;box-shadow:0 22px 75px #000b}
+.panel h1{margin:0 0 8px;font-size:32px;letter-spacing:3px}
+.gold{color:#e6aa45}
+.panel p{font-size:12px;color:#bdc8d1;line-height:1.5}
+.field{margin-top:13px}
+.field label{display:block;margin-bottom:6px;font-size:10px;color:#e6aa45;letter-spacing:1px}
+.field input,.field select{width:100%;padding:11px;border:1px solid #ffffff2b;border-radius:7px;background:#203448;color:white}
+.primary{width:100%;margin-top:17px;padding:14px;border:0;border-radius:8px;background:#e6aa45;color:#15191c;font-weight:900;cursor:pointer}
+
+.phoneLayer{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:#0009}
+.phone{position:relative;width:310px;height:min(610px,87vh);padding:9px;border:5px solid #343b43;border-radius:42px;background:#050608;box-shadow:0 25px 80px #000c}
+.phoneScreen{width:100%;height:100%;overflow:hidden;border-radius:29px;background:#101d2a}
+.phoneStatus{height:27px;padding:7px 18px;font-size:10px;display:flex;justify-content:space-between}
+.phoneIsland{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:84px;height:18px;background:#030405;border-radius:20px}
+.phoneHeader{padding:17px 16px 15px;background:linear-gradient(135deg,#193c50,#263d4b,#111d2b)}
+.phoneTime{font-size:30px;font-weight:300}
+.phoneDate{font-size:10px;color:#c5d2d9;margin-top:4px}
+.phoneGreeting{font-size:14px;font-weight:bold;margin-top:14px}
+.apps{padding:18px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 6px}
+.app{border:0;background:transparent;color:white;font-size:10px;display:flex;align-items:center;flex-direction:column;gap:6px;cursor:pointer}
+.appIcon{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:24px;box-shadow:0 4px 12px #0007}
+.phonePage{height:calc(100% - 27px);padding:15px;overflow:auto}
+.phonePage h2{font-size:21px;margin:4px 0 15px}
+.phoneCard{padding:14px;margin-bottom:10px;background:#203449;border:1px solid #ffffff14;border-radius:12px}
+.phoneCard small{color:#afc0ca;font-size:10px}
+.phoneCard strong{display:block;font-size:23px;margin-top:7px}
+.phoneCard p{font-size:11px;color:#d1dbe0;line-height:1.5}
+.phoneAction,.phoneBack{width:100%;padding:10px;border:0;border-radius:7px;background:#e6aa45;color:#171717;font-weight:bold;margin-top:7px}
+.phoneBack{background:#31465a;color:white}
+.phoneClose{position:absolute;bottom:-44px;left:50%;transform:translateX(-50%);border:0;border-radius:20px;padding:8px 27px}
+
+.dialog{position:absolute;z-index:25;display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(350px,90vw);padding:17px;background:#102030;border:1px solid #ffffff40;border-radius:12px;box-shadow:0 15px 50px #000b}
+.dialog h3{margin:0 0 9px}
+.dialog p{font-size:12px;line-height:1.5;color:#d5dde2}
+.dialog button{padding:10px 15px;border:0;border-radius:7px;background:#e6aa45;font-weight:bold}
+
+#mobile{position:absolute;inset:0;z-index:10;pointer-events:none;display:block}
+#joy{position:absolute;left:22px;bottom:24px;width:132px;height:132px;border-radius:50%;border:2px solid #ffffff63;background:#0a17288a;pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:57px;height:57px;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(145deg,#f0c779,#b67529);border:3px solid #ffffffb0;box-shadow:0 4px 12px #0009;pointer-events:none}
+#mobileButtons{position:absolute;right:16px;bottom:28px;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+.mBtn{width:67px;height:58px;border-radius:50%;border:2px solid #ffffff80;background:#13283bdc;color:white;font-size:10px;font-weight:bold;touch-action:none}
+.mBtn:active{background:#e6aa45;color:#111}
+#runBtn{position:absolute;left:135px;bottom:173px;padding:10px 14px;border:2px solid #ffffff70;border-radius:20px;background:#142a3c;color:white;font-size:10px;font-weight:bold;pointer-events:auto;touch-action:none}
+#phoneBtn{position:absolute;right:18px;top:18px;pointer-events:auto;border:1px solid #ffffff55;border-radius:9px;padding:10px 13px;background:#102338e8;color:white;font-weight:bold}
+
+#loading{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:#101820;font-size:29px;font-weight:900;letter-spacing:4px}
+#loading span{color:#e6aa45}
+
+@media(max-width:600px){
+.logo{font-size:19px;top:9px;left:9px}
+.stats{top:8px;right:8px;gap:4px}
+.stat{min-width:68px;padding:6px}
+.stat strong{font-size:10px}
+#mission{top:65px;left:8px;width:170px;padding:8px}
+#mini{top:67px;right:8px;width:105px;height:105px}
+#controls{display:none}
+#hint{bottom:9px;max-width:42%;left:auto;right:8px;transform:none;font-size:9px}
+#joy{left:12px;bottom:15px;width:115px;height:115px}
+#knob{width:50px;height:50px}
+#mobileButtons{right:9px;bottom:16px}
+.mBtn{width:58px;height:52px}
+#runBtn{left:113px;bottom:142px}
 }
 </style>
 
 <script type="importmap">
-{
-"imports":{
-"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
-}
-}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
 </script>
 </head>
 
 <body>
 <div id="game">
 
-<div class="topbar">
-<div class="brand">
-<div class="brand-name">MAFIA <span>LIFE</span></div>
-<div class="brand-sub">OPEN WORLD · CITY ROLEPLAY</div>
-</div>
-<div class="stat"><small>CASH</small><strong id="cash">$2,500</strong></div>
-<div class="stat"><small>DISTRICT</small><strong id="district">DOWNTOWN</strong></div>
-<div class="stat"><small>VEHICLE</small><strong id="vehicleName">ON FOOT</strong></div>
-</div>
+<div id="loading">MAFIA <span>LIFE</span></div>
 
-<div id="mission">
-<small>YOUR FIRST JOB</small>
-<strong id="missionTitle">A NEW BEGINNING</strong>
-<span id="missionText">Walk to the gold marker in the plaza.</span>
-<b id="missionReward">REWARD: $500</b>
+<div id="start" class="screen">
+<div class="panel">
+<h1>MAFIA <span class="gold">LIFE</span></h1>
+<p>Welcome to Lagos. Create your character, start your new life and explore the city.</p>
+<button class="primary" onclick="showAvatar()">CREATE YOUR CHARACTER</button>
+</div>
 </div>
 
-<canvas id="minimap" width="180" height="180"></canvas>
-<div id="hint">Loading the city and 3D models...</div>
-<div id="toast"></div>
+<div id="avatar" class="screen" style="display:none">
+<div class="panel">
+<h1>CREATE <span class="gold">AVATAR</span></h1>
+<p>Choose your appearance before moving into your mansion.</p>
 
-<div id="controls">
-<b>CONTROLS</b>
-<span><kbd>W A S D</kbd> Walk / drive</span>
-<span><kbd>SHIFT</kbd> Run</span>
-<span><kbd>SPACE</kbd> Jump / handbrake</span>
-<span><kbd>E</kbd> Enter / exit vehicle · interact</span>
-<span><kbd>MOUSE</kbd> Look around</span>
-<span><kbd>ESC</kbd> Release mouse</span>
+<div class="field"><label>CHARACTER NAME</label>
+<input id="playerName" value="Alex" maxlength="18"></div>
+
+<div class="field"><label>SKIN TONE</label>
+<select id="skin">
+<option value="0">Deep brown</option>
+<option value="1" selected>Brown</option>
+<option value="2">Light brown</option>
+<option value="3">Fair</option>
+</select></div>
+
+<div class="field"><label>OUTFIT</label>
+<select id="outfit">
+<option value="0">Black streetwear</option>
+<option value="1">Blue casual</option>
+<option value="2">White casual</option>
+<option value="3">Business suit</option>
+</select></div>
+
+<div class="field"><label>HAIRSTYLE</label>
+<select id="hair">
+<option value="0">Short dark hair</option>
+<option value="1">Brown hair</option>
+<option value="2">Black fade</option>
+</select></div>
+
+<button class="primary" onclick="startLife()">START MY LIFE IN LAGOS</button>
+</div>
 </div>
 
-<div id="assetStatus">3D ASSETS: LOADING</div>
-<div id="loading">MAFIA <span>LIFE</span>
-<small id="loadText">LOADING CITY ASSETS…<br>Keep your internet connection on.</small>
+<div id="hud" style="display:none">
+<div class="logo">MAFIA <span>LIFE</span></div>
+<div class="stats">
+<div class="stat"><small>CASH</small><strong id="cash">₦2,500</strong></div>
+<div class="stat"><small>BANK</small><strong id="bank">₦20,000</strong></div>
+</div>
+<div id="mission"><small>YOUR FIRST DAY</small><h3 id="missionTitle">WELCOME HOME</h3><p id="missionText">Explore your mansion and collect your car from the garage.</p></div>
+<canvas id="mini" width="180" height="180"></canvas>
+<div id="hint">Explore your mansion</div>
+<div id="controls"><b>CONTROLS</b><br>WASD / joystick — Move<br>SHIFT / RUN — Sprint<br>SPACE / JUMP — Jump<br>E / ACTION — Interact<br>P / PHONE — Phone</div>
+<button id="phoneBtn" onclick="togglePhone()">📱 PHONE</button>
+</div>
+
+<div id="mobile">
+<div id="joy"><div id="knob"></div></div>
+<button id="runBtn">RUN</button>
+<div id="mobileButtons">
+<button class="mBtn" id="jumpBtn">JUMP</button>
+<button class="mBtn" id="actionBtn">ACTION</button>
+</div>
+</div>
+
+<div id="dialog" class="dialog">
+<h3 id="dialogTitle">Hello</h3>
+<p id="dialogText"></p>
+<button onclick="closeDialog()">CLOSE</button>
+</div>
+
+<div id="phoneLayer" class="phoneLayer">
+<div class="phone">
+<div class="phoneScreen">
+<div class="phoneStatus"><span>9:41</span><span>●●● ▰</span></div>
+<div class="phoneIsland"></div>
+<div id="phoneHeader" class="phoneHeader">
+<div class="phoneTime">9:41</div>
+<div class="phoneDate">Lagos, Nigeria</div>
+<div class="phoneGreeting">Good day, <span id="phoneName">Alex</span>.</div>
+</div>
+<div id="phoneContent" class="apps"></div>
+</div>
+<button class="phoneClose" onclick="togglePhone()">CLOSE</button>
+</div>
 </div>
 
 </div>
 
 <script type="module">
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
-
-// MAFIA LIFE — complete one-file playable prototype.
-// 3D character, building and vehicle models are loaded from CC0 assets.
 
 const $=id=>document.getElementById(id);
 
-const MODEL={
-person0:'https://tevy.dev/models/casual-walker/v1/lod0.glb',
-person1:'https://tevy.dev/models/casual-walker/v1/lod1.glb',
-muscle:'https://tevy.dev/models/muscle-car/v1/lod1.glb',
-sedan:'https://tevy.dev/models/family-sedan/v1/lod1.glb',
-suv:'https://tevy.dev/models/suv/v1/lod1.glb',
-office:'https://tevy.dev/models/office-tower/v2/lod1.glb',
-mixed:'https://tevy.dev/models/mixed-tenant-block/v1/lod1.glb',
-pencil:'https://tevy.dev/models/pencil-building/v1/lod1.glb'
-};
-
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9eafba);
-scene.fog=new THREE.Fog(0x9eafba,115,360);
+scene.background=new THREE.Color(0x9eb7c5);
+scene.fog=new THREE.Fog(0x9eb7c5,95,330);
 
-const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,800);
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,700);
 
-const renderer=new THREE.WebGLRenderer({
-antialias:true,
-powerPreference:'high-performance'
-});
-
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.12;
+renderer.toneMappingExposure=1.1;
 
 $('game').prepend(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xddeeff,0x526052,1.65));
+scene.add(new THREE.HemisphereLight(0xe4f2ff,0x53604b,1.7));
 
-const sun=new THREE.DirectionalLight(0xffedcf,2.35);
-sun.position.set(-70,110,55);
+const sun=new THREE.DirectionalLight(0xffedcf,2.2);
+sun.position.set(-65,100,50);
 sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-150;
-sun.shadow.camera.right=150;
-sun.shadow.camera.top=150;
-sun.shadow.camera.bottom=-150;
-sun.shadow.bias=-0.00015;
+sun.shadow.mapSize.set(1536,1536);
+sun.shadow.camera.left=-140;
+sun.shadow.camera.right=140;
+sun.shadow.camera.top=140;
+sun.shadow.camera.bottom=-140;
 scene.add(sun);
 
-const ktx2=new KTX2Loader()
-.setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/basis/')
-.detectSupport(renderer);
-
-const loader=new GLTFLoader()
-.setKTX2Loader(ktx2)
-.setMeshoptDecoder(MeshoptDecoder);
-
-const material=(color,roughness=.82,metalness=0)=>
-new THREE.MeshStandardMaterial({color,roughness,metalness});
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({
+color:c,roughness:r,metalness:m
+});
 
 const obstacles=[];
 
-function addBox(parent,w,h,d,mat,x,y,z,collision=false){
-const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-m.position.set(x,y,z);
-m.castShadow=true;
-m.receiveShadow=true;
-parent.add(m);
-
-if(collision){
-obstacles.push({
-minX:x-w/2,
-maxX:x+w/2,
-minZ:z-d/2,
-maxZ:z+d/2
+function addBox(parent,w,h,d,material,x,y,z,coll=false){
+const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+o.position.set(x,y,z);
+o.castShadow=true;
+o.receiveShadow=true;
+parent.add(o);
+if(coll)obstacles.push({
+minX:x-w/2,maxX:x+w/2,
+minZ:z-d/2,maxZ:z+d/2
 });
-}
-return m;
+return o;
 }
 
-function collides(p,r=.5){
+function collision(p,r=.45){
 return obstacles.some(o=>
 p.x+r>o.minX&&p.x-r<o.maxX&&
 p.z+r>o.minZ&&p.z-r<o.maxZ
 );
 }
 
-function addCollisionFromObject(object){
-const b=new THREE.Box3().setFromObject(object);
-if(Number.isFinite(b.min.x)&&Number.isFinite(b.max.x)){
-obstacles.push({
-minX:b.min.x,
-maxX:b.max.x,
-minZ:b.min.z,
-maxZ:b.max.z
-});
-}
-}
-
-function centreOnGround(model){
-const b=new THREE.Box3().setFromObject(model);
-const c=b.getCenter(new THREE.Vector3());
-
-model.position.x-=c.x;
-model.position.z-=c.z;
-model.position.y-=b.min.y;
-
-model.traverse(o=>{
-if(o.isMesh){
-o.castShadow=true;
-o.receiveShadow=true;
-if(o.material){
-if(Array.isArray(o.material)){
-o.material.forEach(m=>{
-if(m.map)m.map.colorSpace=THREE.SRGBColorSpace;
-});
-}else if(o.material.map){
-o.material.map.colorSpace=THREE.SRGBColorSpace;
-}
-}
-}
-});
-return model;
-}
-
-async function loadGLB(url){
-return (await loader.loadAsync(url)).scene;
-}
-
-// Fallback if the internet model is unavailable.
-function fallbackHuman(){
-const g=new THREE.Group();
-const skin=material(0xa86c4b);
-const shirt=material(0x263f5b);
-const pants=material(0x202832);
-
-const torso=new THREE.Mesh(
-new THREE.CapsuleGeometry(.3,.65,5,10),shirt
-);
-torso.position.y=1.25;
-g.add(torso);
-
-const head=new THREE.Mesh(
-new THREE.SphereGeometry(.235,18,14),skin
-);
-head.position.y=2.03;
-g.add(head);
-
-for(const x of [-.17,.17]){
-const leg=new THREE.Mesh(
-new THREE.CapsuleGeometry(.12,.48,4,8),pants
-);
-leg.position.set(x,.48,0);
-g.add(leg);
-}
-return g;
-}
-
-// Character model and animation system.
-function makeActor(template,clips,scale=1){
-
-const model=template?cloneSkeleton(template):fallbackHuman();
-
-const bounds=new THREE.Box3().setFromObject(model);
-const size=bounds.getSize(new THREE.Vector3());
-
-if(size.y>0)model.scale.setScalar(1.78/size.y);
-
-const fit=new THREE.Box3().setFromObject(model);
-const center=fit.getCenter(new THREE.Vector3());
-
-model.position.set(-center.x,-fit.min.y,-center.z);
-
-const root=new THREE.Group();
-root.add(model);
-root.scale.setScalar(scale);
-
-let mixer=null;
-const actions={};
-
-if(template&&clips.length){
-
-mixer=new THREE.AnimationMixer(model);
-
-const find=re=>clips.find(c=>re.test(c.name));
-
-const idle=find(/idle|stand/i);
-const walk=find(/walk/i);
-const wave=find(/wave/i);
-const look=find(/look/i);
-
-if(idle)actions.idle=mixer.clipAction(idle);
-if(walk)actions.walk=mixer.clipAction(walk);
-if(wave)actions.wave=mixer.clipAction(wave);
-if(look)actions.look=mixer.clipAction(look);
-
-if(!actions.idle&&actions.walk)actions.idle=actions.walk;
-if(!actions.walk&&actions.idle)actions.walk=actions.idle;
-}
-
-root.userData.actor={mixer,actions,current:null};
-setActorMode(root,'idle');
-return root;
-}
-
-function setActorMode(root,mode){
-const a=root.userData.actor;
-if(!a)return;
-
-const action=a.actions[mode]||a.actions.idle||a.actions.walk;
-
-if(action&&action!==a.current){
-action.reset();
-action.setLoop(THREE.LoopRepeat,Infinity);
-action.fadeIn(.2).play();
-
-if(a.current)a.current.fadeOut(.2);
-a.current=action;
-}
-
-if(action&&mode==='run')action.timeScale=1.65;
-else if(action)action.timeScale=1;
-}
-
-function updateActor(root,dt,mode){
-const a=root.userData.actor;
-if(a.mixer){
-setActorMode(root,mode);
-a.mixer.update(dt);
-}
-}
-
-// ================= CITY =================
+// CITY
 
 const ground=new THREE.Mesh(
-new THREE.PlaneGeometry(380,380),
-material(0x596b4d)
+new THREE.PlaneGeometry(360,360),
+mat(0x586c4d)
 );
-
 ground.rotation.x=-Math.PI/2;
 ground.position.y=-.08;
 ground.receiveShadow=true;
 scene.add(ground);
 
-const asphalt=material(0x303438);
-const pavement=material(0x9b9b94);
-const paint=material(0xe4d7ad);
-const roadCentres=[-120,-60,0,60,120];
+const road=mat(0x30363b);
+const pavement=mat(0x9a9b95);
+const line=mat(0xe4d8b0);
+const roadC=[-120,-60,0,60,120];
 
-for(const c of roadCentres){
-
-let r=new THREE.Mesh(
-new THREE.PlaneGeometry(16,360),asphalt
-);
+for(const c of roadC){
+let r=new THREE.Mesh(new THREE.PlaneGeometry(15,350),road);
 r.rotation.x=-Math.PI/2;
-r.position.set(c,.003,0);
+r.position.set(c,.002,0);
 scene.add(r);
 
-r=new THREE.Mesh(
-new THREE.PlaneGeometry(360,16),asphalt
-);
+r=new THREE.Mesh(new THREE.PlaneGeometry(350,15),road);
 r.rotation.x=-Math.PI/2;
-r.position.set(0,.004,c);
+r.position.set(0,.003,c);
 scene.add(r);
 
 for(const s of [-1,1]){
-
-r=new THREE.Mesh(
-new THREE.PlaneGeometry(360,2.6),pavement
-);
+r=new THREE.Mesh(new THREE.PlaneGeometry(350,2.5),pavement);
 r.rotation.x=-Math.PI/2;
-r.position.set(0,.015,c+s*9.2);
+r.position.set(0,.014,c+s*8.5);
 scene.add(r);
 
-r=new THREE.Mesh(
-new THREE.PlaneGeometry(2.6,360),pavement
-);
+r=new THREE.Mesh(new THREE.PlaneGeometry(2.5,350),pavement);
 r.rotation.x=-Math.PI/2;
-r.position.set(c+s*9.2,.016,0);
+r.position.set(c+s*8.5,.015,0);
 scene.add(r);
 }
 
 for(let k=-20;k<20;k++){
-addBox(scene,.14,.015,3.2,paint,c,.024,k*8);
-addBox(scene,3.2,.015,.14,paint,k*8,.025,c);
+addBox(scene,.13,.015,3,line,c,.02,k*8);
+addBox(scene,3,.015,.13,line,k*8,.02,c);
 }
 }
 
-// Background skyline.
-const bgPalette=[
-0x777d80,0x8c8173,0x9a9b95,0x566a75,0x86766d
+// BUILDINGS AND SERVICES
+
+const facade=[
+0x998a79,0x71838c,0xb5a68f,0x727a80,
+0x9c8274,0x71818a,0xc0b8a8
 ];
 
-for(let x=-2;x<=2;x++){
-for(let z=-2;z<=2;z++){
+function building(x,z,w,h,d,color){
+addBox(scene,w,h,d,mat(color),x,h/2,z,true);
+const gl=mat(0x34566b,.2,.25);
 
-if(Math.abs(x)<=1&&Math.abs(z)<=1)continue;
+addBox(scene,w*.7,2,.07,gl,x,1.4,z+d/2+.05);
+addBox(scene,w*.78,.22,.16,mat(0xb18143),x,2.6,z+d/2+.12);
 
-const px=x*60+30;
-const pz=z*60+30;
-const h=22+((x*x+z*z+4)%5)*8;
+for(let f=0;f<Math.floor(h/3.2);f++){
+for(let c=0;c<Math.max(2,Math.floor(w/3));c++){
+addBox(scene,.95,1.12,.06,gl,
+x-w/2+1.4+c*2.6,3.5+f*3.1,z+d/2+.05);
+}
+}
+}
 
-addBox(
-scene,18,h,18,
-material(bgPalette[(x-z+10)%bgPalette.length]),
-px,h/2,pz
+const services=[
+{name:'LAGOS CITY BANK',type:'bank',x:-45,z:58,color:0x6c7e8c},
+{name:'LAGOS POLICE STATION',type:'police',x:55,z:58,color:0x536e88},
+{name:'GENERAL HOSPITAL',type:'hospital',x:96,z:-8,color:0xc8c9c4},
+{name:'LAGOS TECH COMPANY',type:'company',x:-95,z:-50,color:0x697984},
+{name:'CITY SHOPPING MALL',type:'shop',x:48,z:-62,color:0xb3a18e},
+{name:'LUXURY HOTEL',type:'hotel',x:-96,z:78,color:0x957e6a},
+{name:'CAR DEALERSHIP',type:'dealer',x:105,z:55,color:0x687984},
+{name:'RESTAURANT',type:'restaurant',x:-48,z:-75,color:0xa27a55},
+{name:'FASHION STORE',type:'shop',x:92,z:93,color:0x9b6974},
+{name:'PETROL STATION',type:'petrol',x:-110,z:-105,color:0x9d7651}
+];
+
+services.forEach((s,i)=>{
+building(s.x,s.z,18,15,20+(i%3)*6,s.color);
+s.pos=new THREE.Vector3(s.x,0,s.z);
+});
+
+// STREETLIGHTS AND TREES
+
+for(const c of roadC){
+for(let k=-2;k<=2;k++){
+for(const side of [-1,1]){
+let x=c+side*10.5;
+let z=k*52+13;
+
+addBox(scene,.14,4.3,.14,mat(0x343b40),x,2.15,z);
+addBox(scene,.8,.12,.14,mat(0x343b40),x+side*.25,4.1,z);
+
+let lamp=new THREE.Mesh(
+new THREE.SphereGeometry(.15,9,8),
+new THREE.MeshBasicMaterial({color:0xffe6a1})
 );
-}
-}
-
-// Real architectural models.
-const buildingSpecs=[
-{key:'office',pos:[-92,0,-33],scale:.43},
-{key:'office',pos:[34,0,-33],scale:.43},
-{key:'office',pos:[-34,0,34],scale:.43},
-{key:'mixed',pos:[32,0,32],scale:1},
-{key:'mixed',pos:[-92,0,32],scale:1},
-{key:'pencil',pos:[92,0,-32],scale:.8},
-{key:'pencil',pos:[32,0,-92],scale:.8},
-{key:'mixed',pos:[-32,0,92],scale:1}
-];
-
-async function addBuildings(){
-
-const templates={};
-
-for(const key of ['office','mixed','pencil']){
-try{
-templates[key]=await loadGLB(MODEL[key]);
-}catch(e){
-console.warn('Building model failed:',key,e);
-}
-}
-
-for(const spec of buildingSpecs){
-
-if(!templates[spec.key])continue;
-
-const obj=templates[spec.key].clone(true);
-obj.scale.setScalar(spec.scale);
-
-centreOnGround(obj);
-
-obj.position.set(spec.pos[0],0,spec.pos[2]);
-obj.rotation.y=(spec.key==='office'?Math.PI/2:0);
-
-scene.add(obj);
-addCollisionFromObject(obj);
-}
-}
-
-// ================= REAL VEHICLES =================
-
-const carTemplates={};
-
-async function loadVehicleTemplates(){
-for(const key of ['muscle','sedan','suv']){
-try{
-carTemplates[key]=await loadGLB(MODEL[key]);
-}catch(e){
-console.warn('Vehicle model failed:',key,e);
+lamp.position.set(x+side*.55,4,z);
+scene.add(lamp);
 }
 }
 }
 
-function makeCarFallback(){
+for(const x of [-75,-12,12,75]){
+for(const z of [-75,-12,12,75]){
+let trunk=new THREE.Mesh(
+new THREE.CylinderGeometry(.17,.22,2.2,8),mat(0x63482f)
+);
+trunk.position.set(x,1.1,z);
+scene.add(trunk);
 
+let crown=new THREE.Mesh(
+new THREE.SphereGeometry(1.2,10,8),mat(0x315c3c)
+);
+crown.position.set(x,2.7,z);
+scene.add(crown);
+}
+}
+
+// MANSION AND GARAGE
+
+function makeMansion(){
+const walls=mat(0xd8cbb8);
+const white=mat(0xe5e1d8);
+const wood=mat(0x513725);
+const floor=mat(0x75665a);
+const glass=mat(0x5d8191,.18,.25);
+
+addBox(scene,24,.35,19,floor,0,.05,17);
+
+addBox(scene,.4,5.5,19,white,-12,2.75,17,true);
+addBox(scene,.4,5.5,19,white,12,2.75,17,true);
+addBox(scene,24,5.5,.4,walls,0,2.75,7.5,true);
+
+addBox(scene,7,5,.4,walls,-8.5,2.5,26,true);
+addBox(scene,7,5,.4,walls,8.5,2.5,26,true);
+addBox(scene,10,.5,.5,white,0,5.25,26);
+
+addBox(scene,24,.3,19,mat(0x3e4143),0,5.7,17);
+
+// LIVING ROOM
+addBox(scene,4,.55,1.2,mat(0xb0a18e),-5,.75,11);
+addBox(scene,1,.8,1,mat(0x665145),-7.6,.8,11);
+addBox(scene,1,.8,1,mat(0x665145),-2.4,.8,11);
+addBox(scene,2,.35,1.2,wood,-5,.65,14);
+addBox(scene,3,.25,.4,wood,-5,.5,19);
+addBox(scene,2.6,1.5,.1,mat(0x080b10,.2,.1),-5,1.9,19.25);
+
+// KITCHEN AND DINING
+addBox(scene,7,.9,1.8,white,4,.75,20);
+addBox(scene,7,.12,1.9,mat(0x3b4449),4,1.3,20);
+addBox(scene,3,.18,2,wood,4,.95,13);
+
+for(const x of [2.5,5.5]){
+for(const z of [11.8,14.2]){
+addBox(scene,.65,.9,.65,mat(0x424648),x,.7,z);
+}
+}
+
+// BEDROOM
+addBox(scene,2.7,.6,3,white,6,.65,10);
+addBox(scene,2.6,.18,2.8,mat(0x9caebb),6,1.04,10);
+addBox(scene,2.6,.15,.7,mat(0xeae2d7),6,1.27,8.8);
+addBox(scene,1,.8,.8,wood,9,.7,10);
+
+// GARAGE
+addBox(scene,12,.3,11,mat(0x898a85),19,.05,17);
+addBox(scene,.35,5,11,white,13,2.5,17,true);
+addBox(scene,.35,5,11,white,25,2.5,17,true);
+addBox(scene,12,5,.35,white,19,2.5,11.5,true);
+addBox(scene,12,.3,.35,white,19,5,22.5);
+
+// DRIVEWAY AND POOL
+addBox(scene,15,.12,9,mat(0x9c9d98),0,.03,31);
+addBox(scene,7,.25,4,mat(0x175070),-18,.02,17);
+}
+
+makeMansion();
+
+// HUMAN CHARACTER
+
+const skins=[0x503426,0x87553d,0xb77855,0xd4a07d];
+const outfits=[0x202a36,0x274e78,0xe4e2dc,0x292929];
+
+function makeHuman(custom={}){
 const g=new THREE.Group();
-const red=material(0x8f2028,.28,.6);
-const glassMat=material(0x263f51,.2,.25);
-const tyre=material(0x151719,.5);
+const skin=mat(skins[custom.skin??1]);
+const shirt=mat(outfits[custom.outfit??0]);
+const pants=mat(0x202936);
+const hair=mat([0x171312,0x36251d,0x161313][custom.hair??0]);
+const shoe=mat(0x121619);
 
-addBox(g,2.05,.7,4.65,red,0,.76,0);
-addBox(g,1.72,.76,2.15,glassMat,0,1.47,-.25);
+function cap(parent,r,len,m,x,y,z){
+const o=new THREE.Mesh(
+new THREE.CapsuleGeometry(r,len,5,10),m
+);
+o.position.set(x,y,z);
+o.castShadow=true;
+parent.add(o);
+return o;
+}
+
+addBox(g,.46,.34,.28,pants,0,.92,0);
+cap(g,.3,.58,shirt,0,1.31,0);
+cap(g,.1,.13,skin,0,1.72,0);
+
+const head=new THREE.Group();
+head.position.y=2.02;
+g.add(head);
+
+const face=new THREE.Mesh(
+new THREE.SphereGeometry(.235,22,18),skin
+);
+face.scale.set(.9,1.12,.92);
+head.add(face);
+
+const h=new THREE.Mesh(
+new THREE.SphereGeometry(.245,18,12,0,Math.PI*2,0,Math.PI*.57),
+hair
+);
+h.position.y=.055;
+head.add(h);
+
+const arms=[],legs=[];
 
 for(const s of [-1,1]){
-for(const z of [-1.48,1.48]){
-const w=new THREE.Mesh(
-new THREE.CylinderGeometry(.42,.42,.28,20),tyre
-);
-w.rotation.z=Math.PI/2;
-w.position.set(s*1.04,.44,z);
-g.add(w);
+const a=new THREE.Group();
+a.position.set(s*.38,1.52,0);
+g.add(a);
+
+cap(a,.11,.32,shirt,0,-.22,0);
+cap(a,.085,.3,shirt,0,-.63,0);
+arms.push(a);
+
+const hip=new THREE.Group();
+hip.position.set(s*.16,.79,0);
+g.add(hip);
+
+cap(hip,.13,.34,pants,0,-.2,0);
+
+const knee=new THREE.Group();
+knee.position.y=-.42;
+hip.add(knee);
+
+cap(knee,.1,.3,pants,0,-.18,0);
+addBox(knee,.22,.12,.36,shoe,0,-.39,.07);
+legs.push({hip,knee});
 }
-}
+
+g.userData.anim={arms,legs,t:Math.random()*6};
 return g;
 }
 
-function buildVehicle(key,position,playerOwned=false){
+function animateHuman(g,dt,walk){
+const a=g.userData.anim;
+a.t+=dt*(walk?8:2);
+const s=walk?Math.sin(a.t)*.42:0;
 
-const root=new THREE.Group();
-root.position.set(position[0],0,position[1]);
-
-const template=carTemplates[key];
-const model=template?template.clone(true):makeCarFallback();
-
-if(template)centreOnGround(model);
-
-root.add(model);
-scene.add(root);
-
-const wheelNodes=[];
-model.traverse(o=>{
-if(/wheel_(fl|fr|rl|rr)/i.test(o.name)){
-wheelNodes.push(o);
-}
-});
-
-return {root,model,key,playerOwned,wheelNodes,speed:0};
+a.legs[0].hip.rotation.x=s;
+a.legs[1].hip.rotation.x=-s;
+a.legs[0].knee.rotation.x=Math.max(0,-s);
+a.legs[1].knee.rotation.x=Math.max(0,s);
+a.arms[0].rotation.x=-s*.7;
+a.arms[1].rotation.x=s*.7;
 }
 
-// ================= REAL CHARACTERS =================
-
-let personTemplate=null;
-let personClips=[];
-let pedTemplate=null;
-let pedClips=[];
-
-async function loadCharacters(){
-
-try{
-const gltf=await loader.loadAsync(MODEL.person0);
-personTemplate=gltf.scene;
-personClips=gltf.animations||[];
-}catch(e){
-console.warn('Player model unavailable; using fallback.',e);
-}
-
-try{
-const gltf=await loader.loadAsync(MODEL.person1);
-pedTemplate=gltf.scene;
-pedClips=gltf.animations||personClips;
-}catch(e){
-pedTemplate=personTemplate;
-pedClips=personClips;
-}
-}
-
-$('loadText').innerHTML=
-'LOADING REALISTIC CHARACTER, CARS AND BUILDINGS…<br>Please keep internet connected.';
-
-await Promise.all([
-loadCharacters(),
-loadVehicleTemplates(),
-addBuildings()
-]);
-
-const player={
-group:makeActor(personTemplate,personClips,1),
-velocity:new THREE.Vector3(),
-vy:0,
-onGround:true
-};
-
-player.group.position.set(0,0,4);
+let avatar={skin:1,outfit:0,hair:0};
+let player={group:makeHuman(avatar),vel:new THREE.Vector3(),vy:0,onGround:true};
+player.group.position.set(-3,0,17);
 scene.add(player.group);
 
-// Vehicles: a muscle car, family sedan and SUV.
-const vehicles=[
-buildVehicle('muscle',[8,5],true),
-buildVehicle('sedan',[-5,28],false),
-buildVehicle('suv',[58,-10],false),
-buildVehicle('muscle',[-58,10],false)
-];
+// VEHICLES
 
-let activeCar=vehicles[0];
+function makeCar(color=0x172f49,type='sedan'){
+const g=new THREE.Group();
+const paint=mat(color,.24,.62);
+const glass=mat(0x1b384b,.16,.3);
+const rubber=mat(0x141719,.65);
 
-// Pedestrians.
-const routeLoops=[
-[[-52,-52],[-10,-52],[-10,-10],[-52,-10]],
-[[10,-52],[52,-52],[52,-10],[10,-10]],
-[[-52,10],[-10,10],[-10,52],[-52,52]],
-[[10,10],[52,10],[52,52],[10,52]],
-[[-112,-52],[-72,-52],[-72,-10],[-112,-10]],
-[[72,10],[112,10],[112,52],[72,52]]
+const length=type==='suv'?5.2:4.7;
+const width=type==='suv'?2.2:2.05;
+
+addBox(g,width,.74,length,paint,0,.74,0);
+addBox(g,width*.82,.82,length*.48,glass,0,1.48,-.28);
+
+for(const s of [-1,1]){
+for(const z of [-length*.32,length*.32]){
+const w=new THREE.Mesh(
+new THREE.CylinderGeometry(.44,.44,.28,18),rubber
+);
+w.rotation.z=Math.PI/2;
+w.position.set(s*width/2,.43,z);
+g.add(w);
+}
+}
+
+for(const x of [-.66,.66]){
+addBox(g,.38,.2,.08,mat(0xe6dfc5),x,.85,length/2+.02);
+addBox(g,.38,.2,.08,mat(0x9c2028),x,.85,-length/2-.02);
+}
+
+addBox(g,width+.05,.15,.19,rubber,0,.48,length/2+.02);
+return g;
+}
+
+const personalCar=makeCar(0x183450,'suv');
+personalCar.position.set(19,0,17);
+scene.add(personalCar);
+
+let inCar=false;
+let carSpeed=0;
+
+const traffic=[];
+
+for(let i=0;i<9;i++){
+const car=makeCar([0x922a2b,0x172b3e,0xd4d1c6,0x395b43,0x70767c,0x936132][i%6],i%3===0?'suv':'sedan');
+scene.add(car);
+traffic.push({
+car,
+segment:i*.47,
+speed:.08+(i%4)*.018,
+path:[[-60,-60],[0,-60],[60,-60],[60,0],[60,60],[0,60],[-60,60],[-60,0]].map(p=>new THREE.Vector3(p[0],0,p[1]))
+});
+}
+
+// PEDESTRIANS
+
+const paths=[
+[[-53,-53],[-10,-53],[-10,-10],[-53,-10]],
+[[10,-53],[53,-53],[53,-10],[10,-10]],
+[[-53,10],[-10,10],[-10,53],[-53,53]],
+[[10,10],[53,10],[53,53],[10,53]],
+[[-110,-55],[-72,-55],[-72,-10],[-110,-10]],
+[[72,10],[110,10],[110,55],[72,55]]
 ];
 
 const pedestrians=[];
 
-for(let i=0;i<14;i++){
+for(let i=0;i<25;i++){
+const g=makeHuman({skin:i%4,outfit:i%4,hair:i%3});
+g.scale.setScalar(.84+(i%4)*.05);
 
-const route=routeLoops[i%routeLoops.length].map(
-([x,z])=>new THREE.Vector3(
-x+(i%2?1:-1)*.55,
-0,
-z+(i%3)*.4
-)
+const path=paths[i%paths.length].map(
+p=>new THREE.Vector3(p[0],0,p[1])
 );
 
-const g=makeActor(
-pedTemplate||personTemplate,
-pedClips,
-.83+(i%3)*.045
-);
-
-g.position.copy(route[i%route.length]);
+g.position.copy(path[i%4]);
 scene.add(g);
 
 pedestrians.push({
-group:g,
-route,
-index:(i+1)%route.length,
-speed:1.05+(i%4)*.12,
-pause:(i%4)*.28
+g,path,index:(i+1)%4,
+speed:.8+(i%5)*.12,
+pause:Math.random()*1.5
 });
 }
 
-// Mission marker.
-const plaza=new THREE.Mesh(
-new THREE.CircleGeometry(8,40),
-material(0x777f73)
-);
+// START AND CUSTOMIZATION
 
-plaza.rotation.x=-Math.PI/2;
-plaza.position.set(-27,.03,-27);
-scene.add(plaza);
+let started=false;
+let playerName='Alex';
 
-const marker=new THREE.Group();
+window.showAvatar=()=>{
+$('start').style.display='none';
+$('avatar').style.display='flex';
+};
 
-const ring=new THREE.Mesh(
-new THREE.TorusGeometry(1.35,.12,8,32),
-new THREE.MeshBasicMaterial({color:0xffc34e})
-);
+window.startLife=()=>{
+playerName=$('playerName').value.trim()||'Alex';
 
-ring.rotation.x=Math.PI/2;
-ring.position.y=.15;
-marker.add(ring);
+avatar={
+skin:+$('skin').value,
+outfit:+$('outfit').value,
+hair:+$('hair').value
+};
 
-const beam=new THREE.Mesh(
-new THREE.CylinderGeometry(.08,.4,4,12,1,true),
-new THREE.MeshBasicMaterial({
-color:0xffc34e,
-transparent:true,
-opacity:.28
-})
-);
+scene.remove(player.group);
+player.group=makeHuman(avatar);
+player.group.position.set(-3,0,17);
+scene.add(player.group);
 
-beam.position.y=2;
-marker.add(beam);
-marker.position.set(-27,0,-27);
-scene.add(marker);
+$('avatar').style.display='none';
+$('hud').style.display='block';
+$('phoneName').textContent=playerName;
 
-// ================= INPUT =================
+started=true;
+
+dialog('WELCOME HOME',`Welcome, ${playerName}. You are inside your new Lagos mansion. Your personal SUV is parked in the garage. Walk to it and press ACTION to drive.`);
+};
+
+// PHONE
+
+let cash=2500;
+let bank=20000;
+let health=100;
+let phonePage='home';
+let job=null;
+
+const apps=[
+['Wallet','💳','#287d70'],
+['Bank','🏦','#3979a5'],
+['Health','❤️','#c34e5b'],
+['Jobs','💼','#a47a37'],
+['Messages','💬','#367fbd'],
+['Map','🗺️','#398c63'],
+['Garage','🚙','#667a8e'],
+['Business','🏢','#8762a5'],
+['Shopping','🛍️','#bd7955']
+];
+
+function money(){
+$('cash').textContent='₦'+cash.toLocaleString();
+$('bank').textContent='₦'+bank.toLocaleString();
+}
+
+window.togglePhone=()=>{
+const l=$('phoneLayer');
+l.style.display=l.style.display==='flex'?'none':'flex';
+if(l.style.display==='flex'){
+phonePage='home';
+renderPhone();
+}
+};
+
+function phoneApp(name){
+phonePage=name;
+renderPhone();
+}
+
+function pbtn(t,fn){
+return `<button class="phoneAction" onclick="${fn}">${t}</button>`;
+}
+
+function renderPhone(){
+const c=$('phoneContent');
+
+if(phonePage==='home'){
+$('phoneHeader').style.display='block';
+c.className='apps';
+
+c.innerHTML=apps.map(a=>`
+<button class="app" onclick="phoneApp('${a[0]}')">
+<span class="appIcon" style="background:${a[2]}">${a[1]}</span>
+${a[0]}
+</button>
+`).join('');
+
+return;
+}
+
+$('phoneHeader').style.display='none';
+c.className='phonePage';
+
+let h='';
+
+if(phonePage==='Wallet')h=`
+<h2>My Wallet</h2>
+<div class="phoneCard"><small>CASH AVAILABLE</small><strong>₦${cash.toLocaleString()}</strong></div>
+<div class="phoneCard"><small>BANK BALANCE</small><strong>₦${bank.toLocaleString()}</strong></div>`;
+
+if(phonePage==='Bank')h=`
+<h2>Lagos Bank</h2>
+<div class="phoneCard"><small>ACCOUNT BALANCE</small><strong>₦${bank.toLocaleString()}</strong><p>${playerName} · City account</p></div>
+<div class="phoneCard">Deposit ₦500${pbtn('DEPOSIT','depositMoney()')}</div>
+<div class="phoneCard">Withdraw ₦500${pbtn('WITHDRAW','withdrawMoney()')}</div>`;
+
+if(phonePage==='Health')h=`
+<h2>Health</h2>
+<div class="phoneCard"><small>HEALTH STATUS</small><strong>${health}%</strong><p>Visit General Hospital to restore your health.</p></div>`;
+
+if(phonePage==='Jobs')h=`
+<h2>Jobs</h2>
+<div class="phoneCard"><b>Office Assistant</b><p>Lagos Tech Company · ₦500 per shift</p>${pbtn('APPLY FOR JOB',"applyJob('Office Assistant')")}</div>
+<div class="phoneCard"><b>Restaurant Worker</b><p>City Restaurant · ₦300 per shift</p>${pbtn('APPLY FOR JOB',"applyJob('Restaurant Worker')")}</div>
+<div class="phoneCard"><b>Delivery Driver</b><p>City Delivery · ₦400 per shift</p>${pbtn('APPLY FOR JOB',"applyJob('Delivery Driver')")}</div>`;
+
+if(phonePage==='Messages')h=`
+<h2>Messages</h2>
+<div class="phoneCard"><b>Welcome to Lagos!</b><p>Your new life starts today. Explore, meet people and find a job.</p></div>
+<div class="phoneCard"><b>City Services</b><p>Find banks, police, hospitals, shops and businesses on the city map.</p></div>`;
+
+if(phonePage==='Map')h=`
+<h2>Lagos City</h2>
+<div class="phoneCard"><b>Downtown</b><p>Main city centre and shopping district.</p></div>
+<div class="phoneCard"><b>Private Estate</b><p>Your mansion and garage.</p></div>
+<div class="phoneCard"><b>Business District</b><p>Offices and job opportunities.</p></div>`;
+
+if(phonePage==='Garage')h=`
+<h2>My Garage</h2>
+<div class="phoneCard"><b>Personal Luxury SUV</b><p>Parked at your mansion. Walk to the garage and press ACTION to drive.</p></div>`;
+
+if(phonePage==='Business')h=`
+<h2>Businesses</h2>
+<div class="phoneCard"><b>Business opportunities</b><p>Apply for work, earn wages and build your own business.</p></div>`;
+
+if(phonePage==='Shopping')h=`
+<h2>Shopping</h2>
+<div class="phoneCard"><b>Fashion Store</b><p>Outfits and personal items.</p></div>
+<div class="phoneCard"><b>Car Dealership</b><p>Visit the dealership to see vehicles.</p></div>`;
+
+c.innerHTML=h+`<button class="phoneBack" onclick="backPhone()">← Back to apps</button>`;
+}
+
+window.phoneApp=phoneApp;
+window.backPhone=()=>{phonePage='home';renderPhone()};
+
+window.depositMoney=()=>{
+if(cash>=500){cash-=500;bank+=500;money();renderPhone()}
+else alert('Not enough cash');
+};
+
+window.withdrawMoney=()=>{
+if(bank>=500){bank-=500;cash+=500;money();renderPhone()}
+else alert('Not enough bank balance');
+};
+
+window.applyJob=name=>{
+job=name;
+dialog('JOB APPLICATION',`You applied for ${name}. Visit Lagos Tech Company to complete a work shift.`);
+renderPhone();
+};
+
+// DIALOG
+
+function dialog(title,text){
+$('dialogTitle').textContent=title;
+$('dialogText').textContent=text;
+$('dialog').style.display='block';
+}
+
+window.closeDialog=()=>$('dialog').style.display='none';
+
+// INTERACTIONS
+
+let actionPressed=false;
+
+function findNear(){
+let npc=null,nd=999;
+
+for(const p of pedestrians){
+const d=player.group.position.distanceTo(p.g.position);
+if(d<nd){nd=d;npc=p}
+}
+
+let svc=null,sd=999;
+
+for(const s of services){
+const d=player.group.position.distanceTo(s.pos);
+if(d<sd){sd=d;svc=s}
+}
+
+return{npc,nd,svc,sd};
+}
+
+function interact(){
+if(!actionPressed)return;
+actionPressed=false;
+
+if(inCar){
+inCar=false;
+player.group.visible=true;
+player.group.position.copy(personalCar.position).add(new THREE.Vector3(3,0,0));
+$('hint').textContent='You left your car';
+return;
+}
+
+const near=findNear();
+
+if(player.group.position.distanceTo(personalCar.position)<6){
+inCar=true;
+player.group.visible=false;
+$('hint').textContent='Driving your personal SUV';
+return;
+}
+
+if(near.nd<3.5){
+dialog('CITY RESIDENT','Hello '+playerName+'! Welcome to Lagos. How are you enjoying the city?');
+return;
+}
+
+if(near.sd<10){
+const s=near.svc;
+
+if(s.type==='bank'){
+togglePhone();
+phoneApp('Bank');
+return;
+}
+
+if(s.type==='hospital'){
+health=100;
+dialog('GENERAL HOSPITAL','You have been treated. Your health is now 100%.');
+return;
+}
+
+if(s.type==='police'){
+dialog('LAGOS POLICE','Welcome. The police station is open. Keep the city safe.');
+return;
+}
+
+if(s.type==='company'){
+if(job){
+const wage=job==='Office Assistant'?500:job==='Restaurant Worker'?300:400;
+cash+=wage;
+money();
+dialog('WORK SHIFT',`You completed your ${job} shift and earned ₦${wage}.`);
+}else{
+dialog('LAGOS TECH COMPANY','Open your phone, choose Jobs and apply for a position.');
+}
+return;
+}
+
+dialog(s.name,'Welcome! Explore our services and business opportunities.');
+return;
+}
+
+dialog('MAFIA LIFE','Explore the city, meet residents, visit shops and find work.');
+}
+
+function updateHint(){
+if(!started)return;
+
+const near=findNear();
+
+if(inCar){
+$('hint').textContent='ACTION: exit your car';
+}else if(player.group.position.distanceTo(personalCar.position)<6){
+$('hint').textContent='ACTION: enter your personal SUV';
+}else if(near.nd<3.5){
+$('hint').textContent='ACTION: talk to a resident';
+}else if(near.sd<10){
+$('hint').textContent='ACTION: visit '+near.svc.name;
+}else{
+$('hint').textContent='Explore Lagos · find jobs · visit businesses';
+}
+}
+
+// JOYSTICK
+
+const analog={x:0,y:0};
+let activePointer=null;
+const joy=$('joy'),knob=$('knob');
+
+function resetJoy(){
+analog.x=0;
+analog.y=0;
+activePointer=null;
+knob.style.left='50%';
+knob.style.top='50%';
+}
+
+function moveJoy(e){
+const r=joy.getBoundingClientRect();
+const cx=r.left+r.width/2;
+const cy=r.top+r.height/2;
+
+let dx=e.clientX-cx;
+let dy=e.clientY-cy;
+
+const max=Math.min(r.width,r.height)*.34;
+const d=Math.hypot(dx,dy);
+
+if(d>max){dx=dx/d*max;dy=dy/d*max}
+
+analog.x=dx/max;
+analog.y=-dy/max;
+
+knob.style.left=`calc(50% + ${dx}px)`;
+knob.style.top=`calc(50% + ${dy}px)`;
+}
+
+joy.addEventListener('pointerdown',e=>{
+e.preventDefault();
+activePointer=e.pointerId;
+joy.setPointerCapture(e.pointerId);
+moveJoy(e);
+});
+
+joy.addEventListener('pointermove',e=>{
+if(e.pointerId===activePointer)moveJoy(e);
+});
+
+joy.addEventListener('pointerup',resetJoy);
+joy.addEventListener('pointercancel',resetJoy);
+
+let runHeld=false,jumpHeld=false;
+
+function hold(id,fn){
+const b=$(id);
+b.addEventListener('pointerdown',e=>{
+e.preventDefault();
+b.setPointerCapture(e.pointerId);
+fn(true);
+});
+for(const ev of ['pointerup','pointercancel','lostpointercapture']){
+b.addEventListener(ev,()=>fn(false));
+}
+}
+
+hold('runBtn',v=>runHeld=v);
+hold('jumpBtn',v=>jumpHeld=v);
+hold('actionBtn',v=>{if(v)actionPressed=true});
+
+window.addEventListener('keydown',e=>{
+if(e.code==='KeyE')actionPressed=true;
+if(e.code==='KeyP')togglePhone();
+});
+
+// CAMERA
+
+let cameraYaw=Math.PI;
+let pitch=.17;
+let lookPointer=null,lastX=0,lastY=0;
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+if(e.clientX>innerWidth*.38&&e.clientY<innerHeight-155){
+lookPointer=e.pointerId;
+lastX=e.clientX;
+lastY=e.clientY;
+}
+});
+
+renderer.domElement.addEventListener('pointermove',e=>{
+if(e.pointerId===lookPointer){
+cameraYaw-=(e.clientX-lastX)*.006;
+pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastY)*.003,-.1,.65);
+lastX=e.clientX;
+lastY=e.clientY;
+}
+});
+
+renderer.domElement.addEventListener('pointerup',()=>lookPointer=null);
+renderer.domElement.addEventListener('pointercancel',()=>lookPointer=null);
+
+// GAME MOVEMENT
 
 const keys=new Set();
 
-let pointerLocked=false;
-let mouseX=0;
-let mouseY=0;
-let cameraYaw=Math.PI;
-let cameraPitch=.16;
-let inCar=false;
-let eWasDown=false;
-
-window.addEventListener('keydown',e=>{
-keys.add(e.code);
-if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){
-e.preventDefault();
-}
-});
-
+window.addEventListener('keydown',e=>keys.add(e.code));
 window.addEventListener('keyup',e=>keys.delete(e.code));
-window.addEventListener('blur',()=>keys.clear());
 
-renderer.domElement.addEventListener('click',()=>{
-renderer.domElement.requestPointerLock?.();
-});
+function movePlayer(dt){
 
-document.addEventListener('pointerlockchange',()=>{
-pointerLocked=document.pointerLockElement===renderer.domElement;
-});
+if(inCar){
 
-document.addEventListener('mousemove',e=>{
-if(pointerLocked){
-mouseX+=e.movementX;
-mouseY+=e.movementY;
-}
-});
+const throttle=THREE.MathUtils.clamp(analog.y+(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0),-1,1);
+const steer=THREE.MathUtils.clamp(analog.x+(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),-1,1);
 
-const down=k=>keys.has(k);
+carSpeed=THREE.MathUtils.clamp(carSpeed+throttle*15*dt,-8,27);
 
-let cash=2500;
-let missionDone=false;
-let toastTimer=0;
+if(!throttle)carSpeed=THREE.MathUtils.damp(carSpeed,0,1.1,dt);
+if(jumpHeld||keys.has('Space'))carSpeed=THREE.MathUtils.damp(carSpeed,0,7,dt);
 
-function toast(t){
-$('toast').textContent=t;
-$('toast').classList.add('show');
-toastTimer=2.6;
+personalCar.rotation.y+=steer*1.4*THREE.MathUtils.clamp(Math.abs(carSpeed)/8,0,1)*dt*Math.sign(carSpeed||1);
+
+const f=new THREE.Vector3(Math.sin(personalCar.rotation.y),0,Math.cos(personalCar.rotation.y));
+const next=personalCar.position.clone().addScaledVector(f,carSpeed*dt);
+
+if(!collision(next,1.5))personalCar.position.copy(next);
+else carSpeed=0;
+
+return;
 }
 
-function updateCash(){
-$('cash').textContent='$'+cash.toLocaleString('en-US');
-}
+const f=THREE.MathUtils.clamp(analog.y+(keys.has('KeyW')?1:0)-(keys.has('KeyS')?1:0),-1,1);
+const s=THREE.MathUtils.clamp(analog.x+(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0),-1,1);
 
-// ================= PLAYER MOVEMENT =================
+const fw=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));
+const rt=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));
+const dir=fw.multiplyScalar(f).add(rt.multiplyScalar(s));
 
-function updatePlayer(dt){
+let walking=false;
 
-const f=(down('KeyW')?1:0)-(down('KeyS')?1:0);
-const s=(down('KeyD')?1:0)-(down('KeyA')?1:0);
+if(dir.lengthSq()>0){
+dir.normalize();
+const speed=runHeld||keys.has('ShiftLeft')?7.2:4.5;
 
-const forward=new THREE.Vector3(
--Math.sin(cameraYaw),0,-Math.cos(cameraYaw)
-);
+player.vel.x=THREE.MathUtils.damp(player.vel.x,dir.x*speed,12,dt);
+player.vel.z=THREE.MathUtils.damp(player.vel.z,dir.z*speed,12,dt);
 
-const right=new THREE.Vector3(
-Math.cos(cameraYaw),0,-Math.sin(cameraYaw)
-);
-
-const move=forward.multiplyScalar(f).add(
-right.multiplyScalar(s)
-);
-
-let mode='idle';
-
-if(move.lengthSq()>0){
-
-move.normalize();
-
-const running=down('ShiftLeft')||down('ShiftRight');
-const speed=running?7.2:4.6;
-
-player.velocity.x=THREE.MathUtils.damp(
-player.velocity.x,move.x*speed,11,dt
-);
-
-player.velocity.z=THREE.MathUtils.damp(
-player.velocity.z,move.z*speed,11,dt
-);
-
-player.group.rotation.y=Math.atan2(move.x,move.z);
-
-mode=running?'run':'walk';
-
+player.group.rotation.y=Math.atan2(dir.x,dir.z);
+walking=true;
 }else{
-
-player.velocity.x=THREE.MathUtils.damp(
-player.velocity.x,0,9,dt
-);
-
-player.velocity.z=THREE.MathUtils.damp(
-player.velocity.z,0,9,dt
-);
+player.vel.x=THREE.MathUtils.damp(player.vel.x,0,10,dt);
+player.vel.z=THREE.MathUtils.damp(player.vel.z,0,10,dt);
 }
 
-if(down('Space')&&player.onGround){
-player.vy=5.8;
+if((jumpHeld||keys.has('Space'))&&player.onGround){
+player.vy=5.5;
 player.onGround=false;
 }
 
-player.vy-=17*dt;
+player.vy-=16*dt;
 
 const nx=player.group.position.clone();
-nx.x+=player.velocity.x*dt;
-
-if(!collides(nx,.48)){
-player.group.position.x=nx.x;
-}else{
-player.velocity.x=0;
-}
+nx.x+=player.vel.x*dt;
+if(!collision(nx))player.group.position.x=nx.x;
+else player.vel.x=0;
 
 const nz=player.group.position.clone();
-nz.z+=player.velocity.z*dt;
-
-if(!collides(nz,.48)){
-player.group.position.z=nz.z;
-}else{
-player.velocity.z=0;
-}
+nz.z+=player.vel.z*dt;
+if(!collision(nz))player.group.position.z=nz.z;
+else player.vel.z=0;
 
 player.group.position.y+=player.vy*dt;
 
@@ -786,343 +1071,107 @@ player.vy=0;
 player.onGround=true;
 }
 
-player.group.position.x=THREE.MathUtils.clamp(
-player.group.position.x,-165,165
-);
-
-player.group.position.z=THREE.MathUtils.clamp(
-player.group.position.z,-165,165
-);
-
-updateActor(
-player.group,
-dt,
-player.onGround?mode:'idle'
-);
+animateHuman(player.group,dt,walking);
 }
 
-// ================= CAR DRIVING =================
-
-function updateCar(dt,v){
-
-const throttle=(down('KeyW')?1:0)-(down('KeyS')?1:0);
-const steer=(down('KeyD')?1:0)-(down('KeyA')?1:0);
-
-v.speed=THREE.MathUtils.clamp(
-v.speed+throttle*14*dt,-8,28
-);
-
-if(!throttle){
-v.speed=THREE.MathUtils.damp(v.speed,0,1.1,dt);
-}
-
-if(down('Space')){
-v.speed=THREE.MathUtils.damp(v.speed,0,7,dt);
-}
-
-v.root.rotation.y+=
-steer*1.35*
-THREE.MathUtils.clamp(Math.abs(v.speed)/8,0,1)*
-dt*Math.sign(v.speed||1);
-
-const forward=new THREE.Vector3(
-Math.sin(v.root.rotation.y),
-0,
-Math.cos(v.root.rotation.y)
-);
-
-const next=v.root.position.clone().addScaledVector(
-forward,v.speed*dt
-);
-
-if(!collides(next,1.5)){
-v.root.position.copy(next);
-}else{
-v.speed*=-.12;
-}
-
-for(const wheel of v.wheelNodes){
-wheel.rotation.x+=v.speed*dt*1.8;
-}
-}
-
-// ================= PEDESTRIANS =================
+// PEDESTRIANS AND TRAFFIC
 
 function updatePedestrians(dt){
-
 for(const p of pedestrians){
 
 if(p.pause>0){
 p.pause-=dt;
-updateActor(p.group,dt,'idle');
+animateHuman(p.g,dt,false);
 continue;
 }
 
-const target=p.route[p.index];
-
-const dx=target.x-p.group.position.x;
-const dz=target.z-p.group.position.z;
+const t=p.path[p.index];
+const dx=t.x-p.g.position.x;
+const dz=t.z-p.g.position.z;
 const d=Math.hypot(dx,dz);
 
-if(d<.65){
-p.index=(p.index+1)%p.route.length;
-p.pause=.3+(p.index%3)*.35;
-updateActor(p.group,dt,'idle');
+if(d<.7){
+p.index=(p.index+1)%p.path.length;
+p.pause=.4+Math.random()*.8;
 continue;
 }
 
 const vx=dx/d*p.speed;
 const vz=dz/d*p.speed;
 
-p.group.position.x+=vx*dt;
-p.group.position.z+=vz*dt;
-p.group.rotation.y=Math.atan2(vx,vz);
+p.g.position.x+=vx*dt;
+p.g.position.z+=vz*dt;
+p.g.rotation.y=Math.atan2(vx,vz);
 
-updateActor(p.group,dt,'walk');
+animateHuman(p.g,dt,true);
 }
 }
 
-// ================= INTERACTIONS =================
+function updateTraffic(dt){
+for(const t of traffic){
+t.segment=(t.segment+t.speed*dt)%t.path.length;
 
-function nearestVehicle(){
+const i=Math.floor(t.segment);
+const a=t.path[i];
+const b=t.path[(i+1)%t.path.length];
+const alpha=t.segment-i;
 
-let best=null;
-let dist=Infinity;
+t.car.position.lerpVectors(a,b,alpha);
 
-for(const v of vehicles){
-const d=player.group.position.distanceTo(v.root.position);
-
-if(d<dist){
-dist=d;
-best=v;
+const d=b.clone().sub(a);
+t.car.rotation.y=Math.atan2(d.x,d.z);
 }
 }
 
-return {vehicle:best,distance:dist};
-}
-
-function interact(){
-
-const nearest=nearestVehicle();
-const nearCar=!inCar&&nearest.distance<5.8;
-
-const nearJob=
-!missionDone&&
-!inCar&&
-player.group.position.distanceTo(marker.position)<4.7;
-
-if(down('KeyE')&&!eWasDown){
-
-if(inCar){
-
-inCar=false;
-player.group.visible=true;
-
-player.group.position.copy(
-activeCar.root.position
-).add(new THREE.Vector3(2.8,0,0));
-
-$('vehicleName').textContent='ON FOOT';
-toast('You left the vehicle.');
-
-}else if(nearCar){
-
-inCar=true;
-activeCar=nearest.vehicle;
-player.group.visible=false;
-
-$('vehicleName').textContent=activeCar.key.toUpperCase();
-toast('You entered the '+activeCar.key+'. Drive with WASD.');
-
-}else if(nearJob){
-
-missionDone=true;
-cash+=500;
-updateCash();
-
-marker.visible=false;
-
-$('missionTitle').textContent='JOB COMPLETED';
-$('missionText').textContent='You completed your first city job.';
-$('missionReward').textContent='REWARD COLLECTED: $500';
-
-toast('Mission complete! You earned $500.');
-
-}else{
-
-toast('Nothing to interact with nearby.');
-}
-}
-
-eWasDown=down('KeyE');
-
-$('hint').textContent=
-inCar?'Press E to leave the vehicle':
-nearCar?'Press E to enter the '+nearest.vehicle.key:
-nearJob?'Press E to collect your first job':
-pointerLocked?'Explore the city and meet people':
-'Click the game to capture your mouse';
-}
-
-// ================= CAMERA =================
-
-const focus=new THREE.Vector3();
-const desired=new THREE.Vector3();
+// CAMERA
 
 function updateCamera(dt){
+const target=inCar?personalCar:player.group;
 
-const target=inCar?activeCar.root:player.group;
-
-focus.set(
+const focus=new THREE.Vector3(
 target.position.x,
-target.position.y+(inCar?1.4:1.48),
+target.position.y+1.45,
 target.position.z
 );
 
-const dist=inCar?10:7.4;
-const h=Math.cos(cameraPitch)*dist;
+const distance=inCar?10:7.3;
+const h=Math.cos(pitch)*distance;
 
-desired.set(
+const desired=new THREE.Vector3(
 focus.x+Math.sin(cameraYaw)*h,
-focus.y+2+Math.sin(cameraPitch)*dist,
-focus.z+Math.cos(cameraYaw)*h
+focus.y+2+Math.sin(pitch)*distance,
+focus.z+Math.cos(cameraYaw)*distance
 );
 
-camera.position.lerp(
-desired,
-1-Math.exp(-7*dt)
-);
-
+camera.position.lerp(desired,1-Math.exp(-7*dt));
 camera.lookAt(focus);
 }
 
-// ================= MINIMAP =================
+// MINIMAP
 
-function drawMinimap(){
-
-const c=$('minimap');
+function drawMap(){
+const c=$('mini');
 const ctx=c.getContext('2d');
 const s=c.width;
 
 ctx.clearRect(0,0,s,s);
 ctx.save();
-
 ctx.beginPath();
 ctx.arc(s/2,s/2,s/2-2,0,Math.PI*2);
 ctx.clip();
 
-ctx.fillStyle='#304337';
+ctx.fillStyle='#34483c';
 ctx.fillRect(0,0,s,s);
-ctx.fillStyle='#62696b';
+ctx.fillStyle='#656d70';
 
-for(const r of roadCentres){
-const p=s/2+r*1.05;
-ctx.fillRect(p-4,0,8,s);
-ctx.fillRect(0,p-4,s,8);
+for(const x of [-120,-60,0,60,120]){
+const q=s/2+x*.46;
+ctx.fillRect(q-3,0,6,s);
+ctx.fillRect(0,q-3,s,6);
 }
 
-const p=inCar?activeCar.root.position:player.group.position;
+const p=inCar?personalCar.position:player.group.position;
 
 ctx.fillStyle='#fff';
 ctx.beginPath();
-ctx.arc(s/2,s/2,5,0,Math.PI*2);
-ctx.fill();
-
-ctx.fillStyle='#ffca62';
-ctx.beginPath();
-
-ctx.arc(
-s/2+(-27-p.x)*1.05,
-s/2+(-27-p.z)*1.05,
-4,0,Math.PI*2
-);
-
-ctx.fill();
-ctx.restore();
-}
-
-// ================= GAME START =================
-
-if(innerWidth<900){
-sun.shadow.mapSize.set(1024,1024);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.2));
-}
-
-$('assetStatus').textContent=
-'3D MODELS: '+(personTemplate?'CHARACTER':'CHARACTER FALLBACK')+
-' · '+Object.keys(carTemplates).length+'/3 CARS';
-
-$('loadText').innerHTML=
-'CITY READY · REAL 3D MODELS LOADED<br>Click the game to play.';
-
-$('loading').classList.add('hide');
-
-setTimeout(()=>{
-$('loading')?.remove();
-},900);
-
-const clock=new THREE.Clock();
-
-function animate(){
-
-requestAnimationFrame(animate);
-
-const dt=Math.min(clock.getDelta(),.035);
-
-if(pointerLocked){
-
-cameraYaw-=mouseX*.0024;
-
-cameraPitch=THREE.MathUtils.clamp(
-cameraPitch-mouseY*.0017,
--.12,.68
-);
-}
-
-mouseX=0;
-mouseY=0;
-
-if(inCar){
-updateCar(dt,activeCar);
-}else{
-updatePlayer(dt);
-}
-
-updatePedestrians(dt);
-interact();
-
-marker.rotation.y+=dt*.8;
-
-updateCamera(dt);
-
-const p=inCar?activeCar.root.position:player.group.position;
-const d=Math.hypot(p.x,p.z);
-
-$('district').textContent=
-d<45?'DOWNTOWN':
-d<105?'MIDTOWN':
-'OUTSKIRTS';
-
-if(toastTimer>0){
-toastTimer-=dt;
-if(toastTimer<=0){
-$('toast').classList.remove('show');
-}
-}
-
-drawMinimap();
-renderer.render(scene,camera);
-}
-
-window.addEventListener('resize',()=>{
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
-});
-
-updateCash();
-animate();
-
-</script>
-</body>
-</html>
+ctx.arc(s/2,s/2,5,
