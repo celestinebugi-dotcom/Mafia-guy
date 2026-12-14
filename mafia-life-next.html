@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820">
+<title>MAFIA LIFE — Lagos Open World</title>
+<style>
+:root{--gold:#d7a24a;--panel:rgba(9,17,25,.91);--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111a21;color:#fff;font-family:Inter,Arial,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:absolute;inset:0;pointer-events:none}.brand{position:absolute;top:17px;left:21px;text-shadow:0 2px 14px #000}.brand b{font-size:24px;letter-spacing:3px}.brand span{color:var(--gold)}.brand small{display:block;margin-top:4px;color:#d1d7db;letter-spacing:2px;font-size:9px}
+.stats{position:absolute;top:16px;right:18px;display:flex;gap:8px}.stat{min-width:96px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;backdrop-filter:blur(10px)}.stat small{display:block;color:var(--gold);font-size:9px;letter-spacing:1.2px;margin-bottom:4px}.stat strong{font-size:13px;font-weight:700}
+#mission{position:absolute;top:91px;left:20px;width:242px;padding:13px 15px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:7px;backdrop-filter:blur(10px)}#mission small{color:var(--gold);font-size:9px;letter-spacing:1.5px}#mission h3{font-size:13px;margin:7px 0}#mission p{font-size:11px;line-height:1.5;color:#d0d7dc;margin:0}
+#minimap{position:absolute;right:19px;top:91px;width:150px;height:150px;border-radius:50%;background:#0b151e;border:2px solid #ffffffa0;box-shadow:0 5px 24px #0008}
+#hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:10px 15px;font-size:11px;white-space:nowrap;max-width:48%;text-align:center}#assetStatus{position:absolute;right:18px;bottom:17px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 9px;color:#c8d1d7;font-size:9px;max-width:230px;text-align:right}
+#controls{position:absolute;left:18px;bottom:17px;color:#e1e6e9;font-size:9px;line-height:1.7;text-shadow:0 1px 4px #000}#controls b{color:var(--gold);letter-spacing:1.1px}
+#mobileControls{position:absolute;inset:0;pointer-events:none}#joystick{position:absolute;left:22px;bottom:27px;width:132px;height:132px;border:2px solid #ffffff70;background:#101b28a8;border-radius:50%;pointer-events:auto;touch-action:none;box-shadow:inset 0 4px 20px #0008}#stick{position:absolute;left:50%;top:50%;width:57px;height:57px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #ffffffa0;background:linear-gradient(145deg,#e5bd76,#9c6b2c);box-shadow:0 5px 18px #0009;pointer-events:none}
+#actions{position:absolute;right:19px;bottom:27px;display:flex;flex-direction:column;gap:10px;pointer-events:auto}#runButton{position:absolute;left:157px;bottom:178px;pointer-events:auto} .actionButton{width:65px;height:59px;border-radius:50%;border:1px solid #ffffff8c;background:#142637e8;color:#fff;font-size:10px;font-weight:800;letter-spacing:.5px;box-shadow:0 5px 14px #0008;touch-action:none}.actionButton:active,#runButton:active{background:var(--gold);color:#121820}.roundButton{width:70px;height:62px}.smallRun{border:1px solid #ffffff80;border-radius:20px;background:#152638e8;color:#fff;padding:11px 14px;font-weight:800;font-size:10px;touch-action:none}
+#phoneButton{position:absolute;left:20px;top:51px;pointer-events:auto;background:#142536ed;border:1px solid #ffffff55;color:#fff;padding:10px 13px;border-radius:8px;font-weight:800}
+.screen{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:linear-gradient(125deg,rgba(5,12,18,.96),rgba(13,27,39,.88))}.panel{width:min(440px,92vw);max-height:91vh;overflow:auto;padding:25px;background:#111f2c;border:1px solid #ffffff24;border-radius:15px;box-shadow:0 24px 80px #000b}.panel h1{font-size:31px;letter-spacing:3px;margin:0 0 8px}.gold{color:var(--gold)}.panel p{font-size:12px;color:#bdc8d0;line-height:1.6}.field{margin-top:14px}.field label{display:block;margin-bottom:6px;color:var(--gold);font-size:10px;letter-spacing:1.1px}.field input,.field select{width:100%;padding:12px;background:#1e3243;color:#fff;border:1px solid #ffffff28;border-radius:7px}.primary{width:100%;padding:14px;margin-top:19px;background:var(--gold);color:#141a20;font-weight:900;border:0;border-radius:7px;cursor:pointer}.primary:disabled{opacity:.45;cursor:not-allowed}
+#phoneLayer{position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;background:#0009}.phone{position:relative;width:326px;height:min(635px,88vh);padding:9px;border-radius:42px;background:#050607;border:5px solid #3d4147;box-shadow:0 28px 95px #000d}.phoneScreen{height:100%;width:100%;overflow:hidden;border-radius:29px;background:#101d2b;position:relative}.phoneStatus{height:29px;display:flex;justify-content:space-between;align-items:center;padding:0 17px;font-size:10px}.phoneNotch{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:84px;height:19px;background:#030405;border-radius:20px}.phoneHome{padding:18px 15px 15px;background:linear-gradient(145deg,#1b394b,#263d48,#101c29)}.phoneTime{font-size:31px;font-weight:300}.phoneDate{font-size:10px;color:#c4d0d7;margin-top:3px}.phoneGreeting{font-size:14px;font-weight:700;margin-top:16px}.appGrid{padding:19px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px 7px}.app{display:flex;flex-direction:column;align-items:center;gap:6px;background:transparent;border:0;color:#fff;font-size:10px}.appIcon{width:53px;height:53px;border-radius:14px;display:grid;place-items:center;font-size:23px;box-shadow:0 4px 13px #0007}.phonePage{height:calc(100% - 29px);padding:16px;overflow:auto}.phonePage h2{font-size:21px;margin:4px 0 15px}.phoneCard{padding:14px;margin-bottom:11px;background:#203448;border:1px solid #ffffff16;border-radius:11px}.phoneCard small{font-size:10px;color:#b9c7d0}.phoneCard strong{display:block;font-size:23px;margin-top:7px}.phoneCard p{font-size:11px;line-height:1.5;color:#d1d9df}.phoneAction,.phoneBack{width:100%;border:0;border-radius:7px;background:var(--gold);color:#141a20;padding:11px;margin-top:8px;font-weight:800}.phoneBack{background:#31475a;color:#fff}.phoneClose{position:absolute;bottom:-44px;left:50%;transform:translateX(-50%);padding:8px 28px;border:0;border-radius:20px;background:#fff;color:#111;font-weight:800}
+#dialog{position:absolute;z-index:30;display:none;top:50%;left:50%;transform:translate(-50%,-50%);width:min(350px,90vw);padding:18px;background:#122536;border:1px solid #ffffff35;border-radius:12px;box-shadow:0 20px 70px #000b}#dialog h3{margin:0 0 9px;font-size:16px}#dialog p{color:#d5dde2;font-size:12px;line-height:1.6}#dialog button{background:var(--gold);border:0;padding:10px 17px;border-radius:6px;font-weight:800}
+#loading{position:absolute;inset:0;z-index:60;background:#101820;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:900;font-size:30px;letter-spacing:4px}#loading span{color:var(--gold)}#loading small{font-size:10px;letter-spacing:1px;color:#b8c3cb;margin-top:13px;text-align:center;padding:0 20px;line-height:1.7}
+@media(max-width:650px){.brand{top:8px;left:8px}.brand b{font-size:19px}.stats{top:8px;right:8px;gap:4px}.stat{min-width:67px;padding:6px}.stat strong{font-size:10px}#mission{top:91px;left:8px;width:175px;padding:9px}#minimap{top:91px;right:8px;width:108px;height:108px}#controls{display:none}#joystick{left:12px;bottom:14px;width:116px;height:116px}#stick{width:50px;height:50px}#actions{right:9px;bottom:15px}.actionButton{width:57px;height:52px}#runButton{left:116px;bottom:145px}#hint{left:auto;right:8px;bottom:9px;transform:none;max-width:40%;white-space:normal;font-size:9px}#assetStatus{right:8px;bottom:150px;max-width:125px;font-size:8px}#phoneButton{top:43px;left:8px;padding:7px 9px;font-size:10px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="game">
+<div id="loading">MAFIA <span>LIFE</span><small id="loadText">Preparing Lagos City…<br>Loading 3D models. Keep your internet connected.</small></div>
+<div id="startScreen" class="screen"><div class="panel"><h1>MAFIA <span class="gold">LIFE</span></h1><p>Build your life in Lagos. Create your character, move into your mansion, collect your vehicle and explore the city.</p><p id="assetMessage">Loading character, cars and city models…</p><button id="customizeButton" class="primary" onclick="showAvatar()" disabled>CREATE CHARACTER</button></div></div>
+<div id="avatarScreen" class="screen" style="display:none"><div class="panel"><h1>CHARACTER <span class="gold">PROFILE</span></h1><p>Set up your player profile before entering Lagos.</p><div class="field"><label>PLAYER NAME</label><input id="playerName" maxlength="20" value="Alex"></div><div class="field"><label>CHARACTER MODEL</label><select id="avatarModel"><option value="male">Male · casual streetwear</option><option value="female">Female · outdoor casual</option></select></div><button class="primary" onclick="startGame()">START MY LIFE</button></div></div>
+<div id="hud" style="display:none"><div class="brand"><b>MAFIA <span>LIFE</span></b><small>LAGOS ROLEPLAY · CITY SIMULATION</small></div><div class="stats"><div class="stat"><small>CASH</small><strong id="cash">₦2,500</strong></div><div class="stat"><small>BANK</small><strong id="bank">₦20,000</strong></div></div><div id="mission"><small>CURRENT OBJECTIVE</small><h3 id="missionTitle">WELCOME HOME</h3><p id="missionText">Explore your mansion. Your car is waiting in the garage.</p></div><canvas id="minimap" width="180" height="180"></canvas><div id="hint">Explore your mansion</div><div id="assetStatus">3D assets: loading</div><button id="phoneButton" onclick="togglePhone()">PHONE ▣</button><div id="mobileControls"><div id="joystick"><div id="stick"></div></div><button id="runButton" class="smallRun">RUN</button><div id="actions"><button id="jumpButton" class="actionButton">JUMP</button><button id="actionButton" class="actionButton roundButton">ACTION</button></div></div><div id="controls"><b>CONTROLS</b><br>Analog: move · Drag right side: camera<br>RUN · JUMP · ACTION · PHONE</div></div>
+<div id="dialog"><h3 id="dialogTitle">Welcome</h3><p id="dialogText"></p><button onclick="closeDialog()">CONTINUE</button></div>
+<div id="phoneLayer"><div class="phone"><div class="phoneScreen"><div class="phoneStatus"><span id="phoneClockSmall">09:41</span><span>●●● &nbsp; ▰</span></div><div class="phoneNotch"></div><div id="phoneHome" class="phoneHome"><div id="phoneClock" class="phoneTime">09:41</div><div class="phoneDate">Lagos, Nigeria · Monday</div><div class="phoneGreeting">Good day, <span id="phonePlayerName">Player</span></div></div><div id="phoneContent" class="appGrid"></div></div><button class="phoneClose" onclick="togglePhone()">CLOSE</button></div></div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
+
+const $=id=>document.getElementById(id);
+const MODEL={
+ person:'https://tevy.dev/models/casual-walker/v1/lod0.glb',
+ hiker:'https://tevy.dev/models/hiker/v1/lod0.glb',
+ sedan:'https://tevy.dev/models/family-sedan/v1/lod1.glb',
+ muscle:'https://tevy.dev/models/muscle-car/v1/lod1.glb',
+ suv:'https://tevy.dev/models/suv/v1/lod1.glb',
+ supercar:'https://tevy.dev/models/supercar/v2/lod1.glb',
+ apartment:'https://tevy.dev/models/apartment-block/v2/lod1.glb',
+ hospital:'https://tevy.dev/models/hospital-building/v2/lod1.glb',
+ pencil:'https://tevy.dev/models/pencil-building/v1/lod1.glb',
+ room:'https://tevy.dev/models/apartment-room/v2/lod1.glb'
+};
+
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eafb8);scene.fog=new THREE.Fog(0x9eafb8,125,390);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,850);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('game').prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4eff7,0x4c5148,1.65));
+const sun=new THREE.DirectionalLight(0xffe8c9,2.25);sun.position.set(-80,115,60);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-170;sun.shadow.camera.right=170;sun.shadow.camera.top=170;sun.shadow.camera.bottom=-170;scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const loader=new GLTFLoader();
+const ktx2=new KTX2Loader().setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/libs/basis/').detectSupport(renderer);
+loader.setKTX2Loader(ktx2);
+loader.setMeshoptDecoder(MeshoptDecoder);
+const obstacles=[];const traffic=[];const pedestrians=[];const services=[];let models={};let started=false;let playerName='Alex';let cash=2500,bank=20000,health=100,job=null;let phonePage='home';let inCar=false;let personalVehicle=null;let carSpeed=0;let currentJobShift=0;
+
+function box(parent,w,h,d,material,x,y,z,collide=false){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);if(collide)obstacles.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});return o;}
+function collision(p,r=.48){return obstacles.some(o=>p.x+r>o.minX&&p.x-r<o.maxX&&p.z+r>o.minZ&&p.z-r<o.maxZ);}
+function loadGLB(url){return loader.loadAsync(url);}
+function cloneModel(source){return cloneSkeleton(source);}
+function normalizeModel(source,targetHeight=null,targetLength=null){
+ const model=cloneModel(source);model.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(model);let size=b.getSize(new THREE.Vector3());let scale=1;
+ if(targetHeight)scale=targetHeight/Math.max(.001,size.y);else if(targetLength)scale=targetLength/Math.max(.001,size.x,size.z);
+ model.scale.multiplyScalar(scale);model.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(model);const c=b.getCenter(new THREE.Vector3());model.position.x-=c.x;model.position.z-=c.z;model.position.y-=b.min.y;
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m.map)m.map.colorSpace=THREE.SRGBColorSpace;});}}});
+ return model;
+}
+function collisionFromObject(obj){obj.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(obj);if(Number.isFinite(b.min.x))obstacles.push({minX:b.min.x,maxX:b.max.x,minZ:b.min.z,maxZ:b.max.z});}
+
+function fallbackHuman(){const g=new THREE.Group(),skin=mat(0x916044),shirt=mat(0x35465a),pants=mat(0x242c34);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.62,5,10),shirt);body.position.y=1.2;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,16,12),skin);head.position.y=1.98;g.add(head);for(const x of [-.16,.16]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.44,4,8),pants);leg.position.set(x,.42,0);g.add(leg);}return g;}
+function actorFromTemplate(template,clips,scale=1){
+ const model=template?cloneSkeleton(template):fallbackHuman();
+ if(template){model.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(model);const s=b.getSize(new THREE.Vector3());model.scale.multiplyScalar(1.78/Math.max(.01,s.y));model.updateMatrixWorld(true);const fit=new THREE.Box3().setFromObject(model);model.position.x-=(fit.min.x+fit.max.x)/2;model.position.z-=(fit.min.z+fit.max.z)/2;model.position.y-=fit.min.y;}
+ model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ const root=new THREE.Group();root.add(model);root.scale.setScalar(scale);
+ const mixer=template?new THREE.AnimationMixer(model):null;const actions={};
+ if(mixer){for(const clip of clips){const n=clip.name.toLowerCase();if(n.includes('idle'))actions.idle=mixer.clipAction(clip);else if(n.includes('walk'))actions.walk=mixer.clipAction(clip);else if(n.includes('wave'))actions.wave=mixer.clipAction(clip);else if(n.includes('look'))actions.look=mixer.clipAction(clip);}if(!actions.idle&&actions.walk)actions.idle=actions.walk;if(!actions.walk&&actions.idle)actions.walk=actions.idle;}
+ root.userData.actor={mixer,actions,current:null};setActor(root,'idle');return root;
+}
+function setActor(root,state){const a=root.userData.actor;if(!a)return;const action=a.actions[state]||a.actions.idle||a.actions.walk;if(action&&action!==a.current){action.reset().fadeIn(.2).play();if(a.current)a.current.fadeOut(.2);a.current=action;}if(action)action.timeScale=state==='run'?1.55:1;}
+function updateActor(root,dt,state){const a=root.userData.actor;if(a.mixer){setActor(root,state);a.mixer.update(dt);}else if(root.userData.procedural){const p=root.userData.procedural;p.t+=dt*(state==='idle'?1.5:8);const s=state==='idle'?0:Math.sin(p.t)*.4;p.legs[0].rotation.x=s;p.legs[1].rotation.x=-s;p.arms[0].rotation.x=-s*.6;p.arms[1].rotation.x=s*.6;}}
+function proceduralHuman(){const g=new THREE.Group(),skin=mat(0x956747),shirt=mat(0x354356),trousers=mat(0x242b33);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.3,.55,5,10),shirt);torso.position.y=1.28;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,18,14),skin);head.position.y=2.05;g.add(head);const legs=[],arms=[];for(const s of [-1,1]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.52,4,8),trousers);leg.position.set(s*.16,.48,0);g.add(leg);legs.push(leg);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.48,4,8),shirt);arm.position.set(s*.4,1.28,0);g.add(arm);arms.push(arm);}g.userData.procedural={legs,arms,t:0};return g;}
+
+// CITY SURFACE, ROAD GRID AND ESTATE.
+function buildRoads(){
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0x58664e));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+ const asphalt=mat(0x303539),sidewalk=mat(0x9b9b94),mark=mat(0xe4d9b7);
+ for(const c of [-210,-140,-70,0,70,140,210]){
+  let r=new THREE.Mesh(new THREE.PlaneGeometry(15,490),asphalt);r.rotation.x=-Math.PI/2;r.position.set(c,.002,0);scene.add(r);
+  r=new THREE.Mesh(new THREE.PlaneGeometry(490,15),asphalt);r.rotation.x=-Math.PI/2;r.position.set(0,.003,c);scene.add(r);
+  for(const s of [-1,1]){r=new THREE.Mesh(new THREE.PlaneGeometry(490,2.5),sidewalk);r.rotation.x=-Math.PI/2;r.position.set(0,.014,c+s*8.8);scene.add(r);r=new THREE.Mesh(new THREE.PlaneGeometry(2.5,490),sidewalk);r.rotation.x=-Math.PI/2;r.position.set(c+s*8.8,.015,0);scene.add(r);}
+  for(let k=-29;k<=29;k++){box(scene,.13,.015,3,mark,c,.022,k*8);box(scene,3,.015,.13,mark,k*8,.023,c);}
+ }
+}
+
+function labelSprite(text){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='rgba(8,15,22,.88)';x.fillRect(0,0,512,128);x.strokeStyle='#c69a52';x.lineWidth=5;x.strokeRect(4,4,504,120);x.fillStyle='#f2eee5';x.font='bold 37px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(text.slice(0,25),256,65);const tex=new THREE.CanvasTexture(c);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));sprite.scale.set(12,3,1);return sprite;}
+
+function makeFallbackBuilding(x,z,w,h,d,color,name){const root=new THREE.Group();box(root,w,h,d,mat(color),0,h/2,0);const glass=mat(0x304e60,.24,.15);for(let f=0;f<Math.floor(h/3.3);f++){for(let c=0;c<Math.max(2,Math.floor(w/3));c++){box(root,.95,1.2,.06,glass,-w/2+1.6+c*2.8,2.4+f*3.1,d/2+.04);}}box(root,w*.7,1.9,.07,glass,0,1.45,d/2+.06);root.position.set(x,0,z);scene.add(root);const sprite=labelSprite(name);sprite.position.set(x,h+2,z);scene.add(sprite);obstacles.push({minX:x-w/2-1,maxX:x+w/2+1,minZ:z-d/2-1,maxZ:z+d/2+1});return root;}
+
+const serviceSpecs=[
+ {name:'LAGOS CITY BANK',type:'bank',x:35,z:-35,model:'apartment',color:0x6f7e8b},
+ {name:'POLICE STATION',type:'police',x:105,z:-35,model:'apartment',color:0x536f89},
+ {name:'GENERAL HOSPITAL',type:'hospital',x:175,z:-35,model:'hospital',color:0xd0d2d0},
+ {name:'LAGOS TECH COMPANY',type:'company',x:-35,z:35,model:'pencil',color:0x71808c},
+ {name:'SHOPPING MALL',type:'mall',x:35,z:35,model:'apartment',color:0xa89c87},
+ {name:'LUXURY HOTEL',type:'hotel',x:105,z:35,model:'pencil',color:0x8d7968},
+ {name:'CAR DEALERSHIP',type:'dealership',x:175,z:35,model:'apartment',color:0x74828a},
+ {name:'RESTAURANT',type:'restaurant',x:-105,z:-35,model:'apartment',color:0xa27a55},
+ {name:'FASHION STORE',type:'shop',x:-105,z:35,model:'apartment',color:0x9c7076},
+ {name:'PETROL STATION',type:'petrol',x:-35,z:105,model:'apartment',color:0x8a7657}
+];
+
+async function addCityBuildings(){
+ for(const spec of serviceSpecs){
+  const template=models[spec.model];
+  if(template){
+   const root=new THREE.Group();const m=cloneSkeleton(template);m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m);const size=b.getSize(new THREE.Vector3());const maxWidth=spec.type==='hospital'?29:25;let sc=Math.min(maxWidth/Math.max(size.x,size.z),25/Math.max(size.y,.1));m.scale.multiplyScalar(sc);m.updateMatrixWorld(true);const fit=new THREE.Box3().setFromObject(m);const center=fit.getCenter(new THREE.Vector3());m.position.set(-center.x,-fit.min.y,-center.z);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});root.add(m);root.position.set(spec.x,0,spec.z);scene.add(root);collisionFromRoot(root,2);
+   const lab=labelSprite(spec.name);lab.position.set(spec.x,27,spec.z);scene.add(lab);
+  }else makeFallbackBuilding(spec.x,spec.z,20,17,16,spec.color,spec.name);
+  spec.position=new THREE.Vector3(spec.x,0,spec.z);
+ }
+}
+function collisionFromRoot(root,pad=0){root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root);if(Number.isFinite(b.min.x))obstacles.push({minX:b.min.x-pad,maxX:b.max.x+pad,minZ:b.min.z-pad,maxZ:b.max.z+pad});}
+
+// Private estate: open-roof mansion lets the camera show furnished rooms.
+function buildMansion(){
+ const wall=mat(0xd0c6b5),trim=mat(0xe7e2d8),floor=mat(0x77695b),wood=mat(0x523a29),glass=mat(0x35566b,.18,.24);
+ const hx=-35,hz=-35;
+ box(scene,28,.3,24,floor,hx,.03,hz);
+ // Outer walls with an entrance gap on the front side.
+ box(scene,.5,5,24,wall,hx-14,2.5,hz,true);box(scene,.5,5,24,wall,hx+14,2.5,hz,true);box(scene,28,5,.5,wall,hx,2.5,hz-12,true);
+ box(scene,8,5,.5,wall,hx-10,2.5,hz+12,true);box(scene,8,5,.5,wall,hx+10,2.5,hz+12,true);
+ // Structural pillars, trim and windows.
+ for(const x of [hx-12,hx-5,hx+5,hx+12]){box(scene,.65,5.1,.65,trim,x,2.55,hz+11.5);box(scene,3.4,2.2,.12,glass,x,3.1,hz-12.3);}
+ box(scene,29,.45,25,trim,hx,5.15,hz);
+ // Living room furniture.
+ box(scene,5,.75,1.25,mat(0x6c625b),hx-6,.72,hz-6);box(scene,1,.85,1,mat(0x55483e),hx-9,.8,hz-6);box(scene,1,.85,1,mat(0x55483e),hx-3,.8,hz-6);
+ box(scene,2.3,.35,1.2,wood,hx-6,.62,hz-2);box(scene,2.7,1.6,.12,mat(0x0b1118,.18,.2),hx-6,1.9,hz-11.4);
+ // Dining and kitchen.
+ box(scene,3,.18,2,wood,hx+5,.9,hz-6);for(const x of [hx+3.2,hx+6.8])for(const z of [hz-7.3,hz-4.7])box(scene,.65,.9,.65,mat(0x414344),x,.65,z);
+ box(scene,7,.9,1.5,trim,hx+6,.75,hz+4);box(scene,7,.12,1.6,mat(0x46494b),hx+6,1.25,hz+4);
+ // Bedroom with bed, wardrobe and side tables.
+ box(scene,4,.55,3,trim,hx+8,.65,hz-9);box(scene,3.8,.18,2.8,mat(0x9eabb6),hx+8,1.02,hz-9);box(scene,3.8,.15,.55,mat(0xece5d8),hx+8,1.22,hz-10.2);box(scene,1.2,2,.8,wood,hx+12,1,hz-8);
+ // Wall art, ceiling lights, rug and plants.
+ box(scene,2.2,1.25,.09,mat(0x493d32),hx-11,3.3,hz-11.7);box(scene,1.95,1,.05,mat(0x9c815d),hx-11,3.3,hz-11.62);
+ const rug=new THREE.Mesh(new THREE.PlaneGeometry(6,3),mat(0x424b50));rug.rotation.x=-Math.PI/2;rug.position.set(hx-6,.22,hz-3.5);scene.add(rug);
+ // Pool and landscaped garden.
+ box(scene,9,.25,5,mat(0x174d6a),hx-22,.02,hz+2);box(scene,12,.1,8,mat(0x58794c),hx-22,.01,hz+9);
+ // Garage attached to the right, open along its driveway side.
+ const gx=-13,gz=-35;box(scene,13,.3,18,mat(0x898a85),gx,.04,gz,false);box(scene,.35,5,18,trim,gx-6.5,2.5,gz,true);box(scene,13,5,.35,trim,gx,2.5,gz-9,true);box(scene,13,5,.35,trim,gx,2.5,gz+9,true);box(scene,13,.3,18,mat(0x55595c),gx,5,gz);
+ // Driveway to street.
+ box(scene,12,.1,12,mat(0x777b7b),gx,.02,gz+15);
+}
+buildMansion();
+
+// Street furniture and vegetation.
+function addTree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2.4,9),mat(0x55402d));trunk.position.set(x,1.2,z);trunk.castShadow=true;scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,12,9),mat(0x315a3e));crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown);}
+function addStreetlights(){for(const c of [-140,-70,0,70,140])for(const k of [-2,-1,0,1,2])for(const s of [-1,1]){const x=c+s*10.8,z=k*56+12;box(scene,.14,4.4,.14,mat(0x353a3d),x,2.2,z);box(scene,.9,.12,.15,mat(0x353a3d),x+s*.3,4.25,z);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8),new THREE.MeshBasicMaterial({color:0xffe5a0}));lamp.position.set(x+s*.7,4.15,z);scene.add(lamp);}}
+addStreetlights();for(const x of [-128,-82,-12,20,82,128])for(const z of [-128,-82,-12,20,82,128])addTree(x,z);
+
+// Traffic model helpers.
+function fallbackCar(){const g=new THREE.Group(),paint=mat(0x263a4d,.25,.55),glass=mat(0x274354,.16,.25),rubber=mat(0x151718);box(g,2.05,.7,4.8,paint,0,.75,0);box(g,1.72,.8,2.2,glass,0,1.45,-.2);for(const s of [-1,1])for(const z of [-1.5,1.5]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.27,18),rubber);w.rotation.z=Math.PI/2;w.position.set(s*1.03,.43,z);g.add(w);}return g;}
+function makeVehicle(type,position){const root=new THREE.Group();let model=models[type]?normalizeModel(models[type],null,4.8):fallbackCar();root.add(model);root.position.set(position.x,0,position.z);scene.add(root);const wheels=[];model.traverse(o=>{if(/wheel|tyre/i.test(o.name))wheels.push(o);});return{root,model,type,speed:0,wheels};}
+
+// Load CC0 GLB assets in parallel. A fallback model keeps the game playable if a host is unavailable.
+async function loadAssets(){
+ const keys=Object.keys(MODEL);let finished=0;
+ await Promise.all(keys.map(async key=>{try{const gltf=await loadGLB(MODEL[key]);models[key]=gltf.scene;models[key+'Clips']=gltf.animations||[];}catch(error){console.warn('Asset unavailable:',key,error);}finally{finished++;$('loadText').textContent=`Loading city assets · ${finished}/${keys.length}`;}}));
+}
+
+await loadAssets();
+buildRoads();
+await addCityBuildings();
+
+// Extra mid-rise blocks make the skyline feel like a connected city.
+function addDistrictFill(){
+ const lots=[[-175,-175,'apartment'],[-105,-175,'pencil'],[-35,-175,'apartment'],[35,-175,'pencil'],[105,-175,'apartment'],[175,-175,'pencil'],[-175,-105,'apartment'],[175,-105,'apartment'],[-175,105,'pencil'],[175,105,'apartment'],[-175,175,'apartment'],[-105,175,'pencil'],[-35,175,'apartment'],[35,175,'pencil'],[105,175,'apartment'],[175,175,'apartment'],[-175,35,'pencil'],[245,35,'apartment']];
+ for(const [x,z,type] of lots){
+  const source=models[type];
+  if(!source){makeFallbackBuilding(x,z,20,18,15,0x7b8183,'CITY BUILDING');continue;}
+  const root=new THREE.Group();const m=normalizeModel(source,type==='pencil'?24:18);root.add(m);root.position.set(x,0,z);scene.add(root);collisionFromRoot(root,1.5);
+ }
+}
+addDistrictFill();
+
+// Real apartment-room model is used as a furnished open-front room inside the mansion.
+if(models.room){const room=normalizeModel(models.room,4.5);room.position.set(-42,0,-37);scene.add(room);}
+
+const personTemplate=models.person||null;const personClips=models.personClips||[];
+let selectedTemplate=personTemplate,selectedClips=personClips;
+let player={root:actorFromTemplate(personTemplate,personClips,1),velocity:new THREE.Vector3(),vertical:0,onGround:true};player.root.position.set(-35,0,-35);scene.add(player.root);
+
+// Parked personal SUV in the mansion garage.
+personalVehicle=makeVehicle('suv',{x:-13,z:-35});
+personalVehicle.root.rotation.y=Math.PI/2; // Face the open garage exit.
+
+// Parked public vehicles plus moving street traffic.
+const parked=[];
+parked.push(makeVehicle('muscle',{x:37,z:-45}));parked.push(makeVehicle('sedan',{x:46,z:-45}));parked.push(makeVehicle('supercar',{x:112,z:43}));
+const circuit=[[-65,-65],[0,-65],[65,-65],[135,-65],[135,0],[135,65],[65,65],[0,65],[-65,65],[-65,0]] .map(([x,z])=>new THREE.Vector3(x,0,z));
+for(let i=0;i<8;i++){const type=['sedan','suv','muscle','supercar'][i%4];const v=makeVehicle(type,{x:circuit[0].x,z:circuit[0].z});traffic.push({vehicle:v,segment:i*1.2,speed:.12+(i%4)*.025,path:circuit});}
+
+// Pedestrians use a rigged animated 3D character model where available.
+const loops=[
+[[-62,-62],[-9,-62],[-9,-9],[-62,-9]],[[9,-62],[62,-62],[62,-9],[9,-9]],
+[[-62,9],[-9,9],[-9,62],[-62,62]],[[9,9],[62,9],[62,62],[9,62]],
+[[78,-62],[132,-62],[132,-9],[78,-9]],[[78,9],[132,9],[132,62],[78,62]],
+[[-132,-62],[-78,-62],[-78,-9],[-132,-9]],[[ -132,9],[-78,9],[-78,62],[-132,62]]
+];
+for(let i=0;i<20;i++){const useHiker=i%4===0&&models.hiker;const g=actorFromTemplate(useHiker?models.hiker:personTemplate,useHiker?(models.hikerClips||[]):personClips,.88+(i%3)*.04);const route=loops[i%loops.length].map(([x,z])=>new THREE.Vector3(x+(i%2?1:-1)*.65,0,z+(i%3)*.4));g.position.copy(route[i%4]);scene.add(g);pedestrians.push({root:g,route,index:(i+1)%4,speed:.9+(i%5)*.11,pause:Math.random()*1.3});}
+
+// Avatar preview setup now complete.
+$('assetMessage').textContent=`3D assets loaded: ${Object.keys(models).filter(k=>!k.endsWith('Clips')).length} of ${Object.keys(MODEL).length}. Start when ready.`;
+$('assetStatus').textContent=`3D assets: ${Object.keys(models).filter(k=>!k.endsWith('Clips')).length}/${Object.keys(MODEL).length} loaded`;
+$('customizeButton').disabled=false;
+$('loading').style.display='none';
+
+// Avatar and start.
+window.showAvatar=()=>{$('startScreen').style.display='none';$('avatarScreen').style.display='flex';};
+window.startGame=()=>{playerName=$('playerName').value.trim()||'Player';$('phonePlayerName').textContent=playerName;const female=$('avatarModel').value==='female';selectedTemplate=female?(models.hiker||personTemplate):personTemplate;selectedClips=female?(models.hikerClips||personClips):personClips;scene.remove(player.root);player.root=actorFromTemplate(selectedTemplate,selectedClips,1);player.root.position.set(-35,0,-35);scene.add(player.root);player.velocity.set(0,0,0);player.vertical=0;player.onGround=true;$('avatarScreen').style.display='none';$('hud').style.display='block';started=true;showDialog('WELCOME HOME',`Welcome ${playerName}. Your new life begins in your Lagos mansion. Your SUV is parked in the garage. Use the on-screen joystick to move.`);};
+
+// Phone app system.
+const appList=[['Wallet','₦','#247a70'],['Bank','▤','#356a98'],['Health','+','#b63e4c'],['Jobs','▣','#a27736'],['Messages','✉','#3878a2'],['Map','⌖','#43865d'],['Garage','▰','#586a7d'],['Business','▥','#795b91'],['Shopping','◇','#a66b50'],['Settings','⚙','#4b5965']];
+function phoneButton(text,fn){return `<button class="phoneAction" onclick="${fn}">${text}</button>`;}
+function renderPhone(){const d=new Date();const time=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});$('phoneClock').textContent=time;$('phoneClockSmall').textContent=time;const c=$('phoneContent'),home=$('phoneHome');if(phonePage==='home'){home.style.display='block';c.className='appGrid';c.innerHTML=appList.map(a=>`<button class="app" onclick="openPhoneApp('${a[0]}')"><span class="appIcon" style="background:${a[2]}">${a[1]}</span>${a[0]}</button>`).join('');return;}home.style.display='none';c.className='phonePage';let html='';
+ if(phonePage==='Wallet')html=`<h2>Wallet</h2><div class="phoneCard"><small>AVAILABLE CASH</small><strong>₦${cash.toLocaleString()}</strong><p>Cash carried by ${playerName}.</p></div><div class="phoneCard"><small>BANK BALANCE</small><strong>₦${bank.toLocaleString()}</strong></div>`;
+ if(phonePage==='Bank')html=`<h2>Lagos Bank</h2><div class="phoneCard"><small>ACCOUNT HOLDER</small><strong>${playerName}</strong><p>Current account · Lagos City Bank</p><small>ACCOUNT BALANCE</small><strong>₦${bank.toLocaleString()}</strong></div><div class="phoneCard">Move money between your wallet and account.${phoneButton('DEPOSIT ₦500','depositMoney()')}${phoneButton('WITHDRAW ₦500','withdrawMoney()')}</div>`;
+ if(phonePage==='Health')html=`<h2>Health</h2><div class="phoneCard"><small>PLAYER CONDITION</small><strong>${health}%</strong><div style="height:8px;background:#47545c;border-radius:8px;margin-top:12px"><div style="height:8px;width:${health}%;background:#41b881;border-radius:8px"></div></div><p>Visit the General Hospital to restore your health.</p></div>`;
+ if(phonePage==='Jobs')html=`<h2>Careers</h2><div class="phoneCard"><b>Office Assistant</b><p>Lagos Tech Company · ₦500 per shift</p>${phoneButton('APPLY FOR JOB',"applyJob('Office Assistant')")}</div><div class="phoneCard"><b>Restaurant Staff</b><p>City Restaurant · ₦300 per shift</p>${phoneButton('APPLY FOR JOB',"applyJob('Restaurant Staff')")}</div><div class="phoneCard"><b>Delivery Driver</b><p>City Logistics · ₦400 per shift</p>${phoneButton('APPLY FOR JOB',"applyJob('Delivery Driver')")}</div>`;
+ if(phonePage==='Messages')html=`<h2>Messages</h2><div class="phoneCard"><b>Welcome to Lagos</b><p>Your new home is ready. Explore the city and meet people.</p></div><div class="phoneCard"><b>City Services</b><p>Banks, hospitals, offices and shops are open across the city.</p></div>`;
+ if(phonePage==='Map')html=`<h2>Lagos City Map</h2>${serviceSpecs.map(s=>`<div class="phoneCard"><b>${s.name}</b><p>District location · ${s.type.toUpperCase()}</p></div>`).join('')}`;
+ if(phonePage==='Garage')html=`<h2>Private Garage</h2><div class="phoneCard"><b>Personal SUV</b><p>Vehicle stored at your mansion garage. Walk to it and press ACTION to drive.</p></div><div class="phoneCard"><b>Other vehicles</b><p>Sports car, sedan and muscle car locations are shown in the city.</p></div>`;
+ if(phonePage==='Business')html=`<h2>Business</h2><div class="phoneCard"><b>Company ownership</b><p>Work for local businesses, save your wages and build your own company in future upgrades.</p></div>`;
+ if(phonePage==='Shopping')html=`<h2>Shopping</h2><div class="phoneCard"><b>Fashion District</b><p>Visit the fashion store to browse clothes.</p></div><div class="phoneCard"><b>Car Dealership</b><p>Visit the dealership to inspect available cars.</p></div>`;
+ if(phonePage==='Settings')html=`<h2>Settings</h2><div class="phoneCard"><b>MAFIA LIFE</b><p>Single-player prototype · Lagos City</p><p>Use the joystick and on-screen buttons.</p></div>`;
+ c.innerHTML=html+`<button class="phoneBack" onclick="backPhone()">← Back to apps</button>`;}
+window.openPhoneApp=name=>{phonePage=name;renderPhone();};window.backPhone=()=>{phonePage='home';renderPhone();};
+window.togglePhone=()=>{const l=$('phoneLayer');l.style.display=l.style.display==='flex'?'none':'flex';if(l.style.display==='flex'){phonePage='home';renderPhone();}};
+window.depositMoney=()=>{if(cash<500){showDialog('BANK','You do not have enough cash.');return;}cash-=500;bank+=500;updateMoney();renderPhone();};
+window.withdrawMoney=()=>{if(bank<500){showDialog('BANK','Your balance is too low.');return;}bank-=500;cash+=500;updateMoney();renderPhone();};
+window.applyJob=name=>{job=name;showDialog('JOB APPLICATION',`You have applied for ${name}. Visit Lagos Tech Company and press ACTION to complete a shift.`);renderPhone();};
+function updateMoney(){$('cash').textContent='₦'+cash.toLocaleString();$('bank').textContent='₦'+bank.toLocaleString();}
+
+// Dialog and interaction.
+function showDialog(title,text){$('dialogTitle').textContent=title;$('dialogText').textContent=text;$('dialog').style.display='block';}
+window.closeDialog=()=>{$('dialog').style.display='none';};
+let actionPressed=false;let actionWasPressed=false;
+function nearestObjects(){let npc=null,nd=Infinity;for(const p of pedestrians){const d=player.root.position.distanceTo(p.root.position);if(d<nd){nd=d;npc=p;}}let service=null,sd=Infinity;for(const s of serviceSpecs){const d=player.root.position.distanceTo(s.position);if(d<sd){sd=d;service=s;}}return{npc,nd,service,sd};}
+function handleAction(){if(!actionPressed)return;actionPressed=false;if(inCar){inCar=false;player.root.visible=true;player.root.position.copy(personalVehicle.root.position).add(new THREE.Vector3(2.7,0,0));cameraYaw=personalVehicle.root.rotation.y+Math.PI;showDialog('VEHICLE','You have left your vehicle.');return;}const near=nearestObjects();const personalDistance=player.root.position.distanceTo(personalVehicle.root.position);if(personalDistance<6){inCar=true;player.root.visible=false;cameraYaw=personalVehicle.root.rotation.y+Math.PI;showDialog('PERSONAL SUV','You are in your SUV. Use the on-screen analog to accelerate and steer. ACTION exits the vehicle.');return;}if(near.nd<3.8){const a=near.npc.root.userData.actor;if(a&&a.actions.wave){setActor(near.npc.root,'wave');}showDialog('CITY RESIDENT',`Hello ${playerName}. Welcome to Lagos. Have you visited the business district?`);return;}if(near.sd<11){const s=near.service;if(s.type==='bank'){togglePhone();openPhoneApp('Bank');return;}if(s.type==='hospital'){health=100;showDialog('GENERAL HOSPITAL','You have received medical attention. Your health is restored.');return;}if(s.type==='police'){showDialog('LAGOS POLICE STATION','Welcome. Speak to the station officer for city services.');return;}if(s.type==='company'){if(job){const pay=job==='Office Assistant'?500:job==='Restaurant Staff'?300:400;cash+=pay;updateMoney();showDialog('WORK SHIFT',`You completed your shift as ${job} and earned ₦${pay}.`);}else showDialog('LAGOS TECH COMPANY','Open your phone, choose Jobs and apply for a position before starting work.');return;}showDialog(s.name,`Welcome to ${s.name}. Explore the premises and available services.`);return;}showDialog('MAFIA LIFE','Explore the city, speak to residents, find a job and discover businesses.');}
+function updateHint(){if(!started)return;if(inCar){$('hint').textContent='Driving · ACTION to leave vehicle';return;}const near=nearestObjects();if(player.root.position.distanceTo(personalVehicle.root.position)<6){$('hint').textContent='ACTION · Enter your personal SUV';}else if(near.nd<3.8){$('hint').textContent='ACTION · Talk to resident';}else if(near.sd<11){$('hint').textContent='ACTION · Visit '+near.service.name;}else $('hint').textContent='Explore Lagos · Find work · Visit businesses';}
+
+// On-screen analogue controls.
+const analog={x:0,y:0};let joyPointer=null;const joy=$('joystick'),stick=$('stick');function resetJoy(){analog.x=0;analog.y=0;joyPointer=null;stick.style.left='50%';stick.style.top='50%';}
+function moveJoy(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=Math.min(r.width,r.height)*.34,d=Math.hypot(dx,dy);if(d>max){dx=dx/d*max;dy=dy/d*max;}analog.x=dx/max;analog.y=-dy/max;stick.style.left=`calc(50% + ${dx}px)`;stick.style.top=`calc(50% + ${dy}px)`;}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);moveJoy(e);});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveJoy(e);});joy.addEventListener('pointerup',resetJoy);joy.addEventListener('pointercancel',resetJoy);
+let running=false,jumping=false;function holdButton(id,fn){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);fn(true);});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>fn(false));}holdButton('runButton',v=>running=v);holdButton('jumpButton',v=>jumping=v);holdButton('actionButton',v=>{if(v&&!actionWasPressed)actionPressed=true;actionWasPressed=v;});
+
+// Camera: drag the right-hand side of the screen to look around.
+let cameraYaw=Math.PI,cameraPitch=.16,lookPointer=null,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.42&&e.clientY<innerHeight-150){lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;}});renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId===lookPointer){cameraYaw-=(e.clientX-lastX)*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-lastY)*.003,-.12,.68);lastX=e.clientX;lastY=e.clientY;}});renderer.domElement.addEventListener('pointerup',()=>lookPointer=null);renderer.domElement.addEventListener('pointercancel',()=>lookPointer=null);
+
+function updatePlayer(dt){
+ const f=analog.y,s=analog.x;
+ if(inCar){const vehicle=personalVehicle;const throttle=f;const steer=s;vehicle.speed=THREE.MathUtils.clamp(vehicle.speed+throttle*15*dt,-8,28);if(Math.abs(throttle)<.04)vehicle.speed=THREE.MathUtils.damp(vehicle.speed,0,1.2,dt);if(jumping)vehicle.speed=THREE.MathUtils.damp(vehicle.speed,0,6,dt);vehicle.root.rotation.y+=steer*1.45*THREE.MathUtils.clamp(Math.abs(vehicle.speed)/8,0,1)*dt*Math.sign(vehicle.speed||1);const forward=new THREE.Vector3(Math.sin(vehicle.root.rotation.y),0,Math.cos(vehicle.root.rotation.y));const next=vehicle.root.position.clone().addScaledVector(forward,vehicle.speed*dt);if(!collision(next,1.65))vehicle.root.position.copy(next);else vehicle.speed*= -.12;for(const wheel of vehicle.wheels)wheel.rotation.x+=vehicle.speed*dt*1.6;return;}
+ const forward=new THREE.Vector3(-Math.sin(cameraYaw),0,-Math.cos(cameraYaw));const right=new THREE.Vector3(Math.cos(cameraYaw),0,-Math.sin(cameraYaw));const dir=forward.multiplyScalar(f).add(right.multiplyScalar(s));let state='idle';if(dir.lengthSq()>.01){dir.normalize();const speed=running?7.1:4.5;player.velocity.x=THREE.MathUtils.damp(player.velocity.x,dir.x*speed,12,dt);player.velocity.z=THREE.MathUtils.damp(player.velocity.z,dir.z*speed,12,dt);player.root.rotation.y=Math.atan2(dir.x,dir.z);state=running?'run':'walk';}else{player.velocity.x=THREE.MathUtils.damp(player.velocity.x,0,10,dt);player.velocity.z=THREE.MathUtils.damp(player.velocity.z,0,10,dt);}
+ if(jumping&&player.onGround){player.vertical=5.5;player.onGround=false;}player.vertical-=16*dt;
+ const nx=player.root.position.clone();nx.x+=player.velocity.x*dt;if(!collision(nx))player.root.position.x=nx.x;else player.velocity.x=0;const nz=player.root.position.clone();nz.z+=player.velocity.z*dt;if(!collision(nz))player.root.position.z=nz.z;else player.velocity.z=0;player.root.position.y+=player.vertical*dt;if(player.root.position.y<=0){player.root.position.y=0;player.vertical=0;player.onGround=true;}updateActor(player.root,dt,player.onGround?state:'idle');
+}
+function updateTraffic(dt){for(const t of traffic){t.segment=(t.segment+t.speed*dt)%t.path.length;const i=Math.floor(t.segment),a=t.path[i],b=t.path[(i+1)%t.path.length],alpha=t.segment-i;t.vehicle.root.position.lerpVectors(a,b,alpha);const dir=b.clone().sub(a);t.vehicle.root.rotation.y=Math.atan2(dir.x,dir.z);for(const wheel of t.vehicle.wheels)wheel.rotation.x+=t.speed*dt*2;}}
+function updatePedestrians(dt){for(const p of pedestrians){if(p.pause>0){p.pause-=dt;updateActor(p.root,dt,'idle');continue;}const target=p.route[p.index],dx=target.x-p.root.position.x,dz=target.z-p.root.position.z,d=Math.hypot(dx,dz);if(d<.7){p.index=(p.index+1)%p.route.length;p.pause=.4+Math.random()*.8;continue;}const vx=dx/d*p.speed,vz=dz/d*p.speed;p.root.position.x+=vx*dt;p.root.position.z+=vz*dt;p.root.rotation.y=Math.atan2(vx,vz);updateActor(p.root,dt,'walk');}}
+function updateCamera(dt){const target=inCar?personalVehicle.root:player.root;const focus=new THREE.Vector3(target.position.x,target.position.y+1.45,target.position.z);const d=inCar?10:7.5,h=Math.cos(cameraPitch)*d;const desired=new THREE.Vector3(focus.x+Math.sin(cameraYaw)*h,focus.y+2+Math.sin(cameraPitch)*d,focus.z+Math.cos(cameraYaw)*d);camera.position.lerp(desired,1-Math.exp(-7*dt));camera.lookAt(focus);}
+function drawMap(){const c=$('minimap'),ctx=c.getContext('2d'),s=c.width;ctx.clearRect(0,0,s,s);ctx.save();ctx.beginPath();ctx.arc(s/2,s/2,s/2-2,0,Math.PI*2);ctx.clip();ctx.fillStyle='#304238';ctx.fillRect(0,0,s,s);ctx.fillStyle='#616b70';for(const x of [-210,-140,-70,0,70,140,210]){const p=s/2+x*.27;ctx.fillRect(p-2,0,4,s);ctx.fillRect(0,p-2,s,4);}const pos=inCar?personalVehicle.root.position:player.root.position;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s/2,s/2,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8a64e';ctx.beginPath();ctx.arc(s/2+(-35-pos.x)*.27,s/2+(-35-pos.z)*.27,4,0,Math.PI*2);ctx.fill();ctx.restore();}
+
+const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.035);if(started){updatePlayer(dt);updateTraffic(dt);updatePedestrians(dt);handleAction();updateHint();updateCamera(dt);drawMap();const p=inCar?personalVehicle.root.position:player.root.position;const dist=Math.hypot(p.x,p.z);$('district').textContent=dist<50?'ESTATE':dist<125?'DOWNTOWN':'CITY OUTSKIRTS';}renderer.render(scene,camera);}window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+renderPhone();updateMoney();loop();
+</script>
+</body>
+</html>
