@@ -2,617 +2,342 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MAFIA LIFE 0.2</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAFIA LIFE</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;font-family:Arial;background:#202630}
-canvas{display:block}
-#hud{
-position:absolute;top:12px;left:12px;
-background:#10151ddd;color:white;
-padding:14px;border-radius:10px;
-font-size:13px;line-height:1.8;
-border:1px solid #777;
-}
-#hud b{color:#e9c46a;font-size:21px}
-#controls{
-position:absolute;bottom:20px;left:15px;
-display:grid;grid-template-columns:repeat(3,55px);gap:5px;
-}
-button{
-width:55px;height:55px;border:1px solid #aaa;
-border-radius:9px;background:#202a35dd;
-color:white;font-size:22px;touch-action:none;
-}
-#action{
-position:absolute;right:20px;bottom:35px;
-width:85px;background:#a67c38;font-size:13px;
-}
-#notice{
-position:absolute;top:45%;left:50%;
-transform:translate(-50%,-50%);
-color:white;background:#111e;padding:14px;
-border-radius:9px;display:none;text-align:center;
-}
+  body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: #87ceeb;
+  }
+  #hud {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    color: white;
+    background: #101820cc;
+    padding: 14px;
+    border-radius: 12px;
+    z-index: 2;
+  }
+  #controls {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    color: white;
+    background: #101820bb;
+    padding: 12px;
+    border-radius: 10px;
+    z-index: 2;
+  }
+  #status {
+    font-size: 13px;
+    margin-top: 6px;
+  }
 </style>
 </head>
-
 <body>
 
 <div id="hud">
-<b>MAFIA GUY</b><br>
-Version 0.2<br>
-Player: Alex<br>
-Money: $<span id="money">1000</span><br>
-Job: <span id="job">Unemployed</span><br>
-Time: <span id="time">08:00 AM</span><br>
-Location: American City
+  <strong>🏙️ MAFIA LIFE</strong>
+  <div>My Character: Player 1</div>
+  <div id="status">Exploring the city</div>
 </div>
-
-<div id="notice"></div>
 
 <div id="controls">
-<div></div><button data-key="w">↑</button><div></div>
-<button data-key="a">←</button>
-<button data-key="s">↓</button>
-<button data-key="d">→</button>
+  <b>Movement</b><br>
+  W / ↑ = Forward<br>
+  S / ↓ = Backward<br>
+  A / ← = Left<br>
+  D / → = Right
 </div>
 
-<button id="action">INTERACT</button>
-
 <script type="module">
-
 import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+'https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js';
 
-import {GLTFLoader} from
-'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
+// SCENE
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb, 60, 220);
 
-// ===================================
-// GRAPHICS ENGINE
-// ===================================
-
-const scene=new THREE.Scene();
-
-scene.background=new THREE.Color(0x91a8b8);
-scene.fog=new THREE.Fog(0x91a8b8,80,260);
-
-const camera=new THREE.PerspectiveCamera(
-65,innerWidth/innerHeight,.1,600
+// CAMERA
+const camera = new THREE.PerspectiveCamera(
+  65, window.innerWidth / window.innerHeight, 0.1, 1000
 );
+camera.position.set(0, 5, 10);
 
-const renderer=new THREE.WebGLRenderer({
-antialias:true,powerPreference:"high-performance"
-});
-
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.1;
-
+// RENDERER
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
-// ===================================
-// LIGHTING
-// ===================================
-
-const ambient=new THREE.HemisphereLight(
-0xddeeff,0x46413a,1.5
-);
-scene.add(ambient);
-
-const sunlight=new THREE.DirectionalLight(0xffe5c1,3);
-sunlight.position.set(-40,70,30);
-sunlight.castShadow=true;
-
-sunlight.shadow.mapSize.set(1024,1024);
-sunlight.shadow.camera.left=-100;
-sunlight.shadow.camera.right=100;
-sunlight.shadow.camera.top=100;
-sunlight.shadow.camera.bottom=-100;
-
+// LIGHTS
+const sunlight = new THREE.DirectionalLight(0xffffff, 2.2);
+sunlight.position.set(30, 60, 20);
+sunlight.castShadow = true;
 scene.add(sunlight);
 
-// ===================================
-// MATERIALS AND BUILDING TOOLS
-// ===================================
+scene.add(new THREE.HemisphereLight(0xffffff, 0x52606a, 1.2));
 
-function material(color,roughness=.8){
-return new THREE.MeshStandardMaterial({
-color,roughness
-});
-}
-
-function box(w,h,d,color,x,y,z){
-const mesh=new THREE.Mesh(
-new THREE.BoxGeometry(w,h,d),
-material(color)
+// GROUND
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(400, 400),
+  new THREE.MeshStandardMaterial({color: 0x53834b})
 );
-mesh.position.set(x,y,z);
-mesh.castShadow=true;
-mesh.receiveShadow=true;
-scene.add(mesh);
-return mesh;
-}
-
-// ===================================
-// CITY ENVIRONMENT
-// ===================================
-
-const ground=new THREE.Mesh(
-new THREE.PlaneGeometry(400,400),
-material(0x66735a)
-);
-
-ground.rotation.x=-Math.PI/2;
-ground.receiveShadow=true;
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
 scene.add(ground);
 
-// Roads
-
-box(400,.12,18,0x292d32,0,.04,0);
-box(18,.12,400,0x292d32,0,.04,0);
-box(400,.12,14,0x292d32,0,.04,55);
-
-// Pavements
-
-box(400,.25,4,0x999b99,0,.12,11);
-box(400,.25,4,0x999b99,0,.12,-11);
-
-// Road markings
-
-for(let i=-180;i<190;i+=14){
-box(5,.03,.18,0xe6dfc8,i,.12,0);
-box(.18,.03,5,0xe6dfc8,0,.12,i);
+// ROADS
+function makeRoad(x, z, width, length) {
+  const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, length),
+    new THREE.MeshStandardMaterial({color: 0x30343a})
+  );
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(x, 0.025, z);
+  scene.add(road);
 }
 
-// Building generator
+makeRoad(0, 0, 16, 300);
+makeRoad(0, 0, 300, 16);
 
-const buildingColors=[
-0xaaa9a4,0xb7a997,0x7d8990,
-0x9a9c9e,0xc0b9a9
-];
-
-function building(x,z,w,h,d,color){
-
-const body=box(w,h,d,color,x,h/2,z);
-
-// Windows
-
-const windowMaterial=new THREE.MeshStandardMaterial({
-color:0x496b80,
-metalness:.35,
-roughness:.2
-});
-
-for(let y=2;y<h-1;y+=3.2){
-for(let a=-w/2+1;a<w/2-1;a+=3){
-
-const win=new THREE.Mesh(
-new THREE.BoxGeometry(1.2,1.4,.12),
-windowMaterial
-);
-
-win.position.set(x+a,y,z+d/2+.08);
-scene.add(win);
-}
+// ROAD MARKINGS
+for (let i = -140; i < 140; i += 12) {
+  const line = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.35, 5),
+    new THREE.MeshStandardMaterial({color: 0xffffff})
+  );
+  line.rotation.x = -Math.PI / 2;
+  line.position.set(0, 0.05, i);
+  scene.add(line);
 }
 
-// Roof
+// BUILDINGS
+function building(x, z, w, h, d, color) {
+  const material = new THREE.MeshStandardMaterial({
+    color: color,
+    roughness: 0.75
+  });
 
-box(w+.3,.3,d+.3,0x34383c,x,h+.15,z);
+  const house = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    material
+  );
 
-return body;
+  house.position.set(x, h / 2, z);
+  house.castShadow = true;
+  house.receiveShadow = true;
+  scene.add(house);
+
+  // Windows
+  const windowMaterial = new THREE.MeshStandardMaterial({
+    color: 0x9dd8e8,
+    metalness: 0.3,
+    roughness: 0.2
+  });
+
+  for (let y = 3; y < h - 1; y += 3) {
+    for (let wx = -w / 2 + 1.5; wx < w / 2 - 0.5; wx += 3) {
+      const win = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 1.5, 0.12),
+        windowMaterial
+      );
+      win.position.set(x + wx, y, z + d / 2 + 0.07);
+      scene.add(win);
+    }
+  }
 }
 
-for(let x=-140;x<=140;x+=28){
-for(let z=-140;z<=140;z+=28){
+const colors = [0xb8b9bd, 0xc9a982, 0x879eac, 0xe0d4c4];
 
-if(Math.abs(x)<24||Math.abs(z)<24)continue;
-
-const h=12+Math.random()*28;
-
-building(
-x,z,15,h,15,
-buildingColors[
-Math.floor(Math.random()*buildingColors.length)
-]
-);
-}
+for (let i = -3; i <= 3; i++) {
+  if (i === 0) continue;
+  building(-17, i * 35, 18, 20 + Math.random()*25, 18,
+    colors[Math.floor(Math.random()*colors.length)]);
+  building(17, i * 35, 18, 18 + Math.random()*35, 18,
+    colors[Math.floor(Math.random()*colors.length)]);
 }
 
-// ===================================
-// STREETLIGHTS
-// ===================================
-
-function streetlight(x,z){
-
-box(.18,6,.18,0x333333,x,3,z);
-box(.8,.15,.4,0x444444,x,6,z);
-
-const light=new THREE.PointLight(0xffdf9b,0,15);
-light.position.set(x,5.8,z);
-scene.add(light);
-}
-
-for(let i=-120;i<=120;i+=35){
-streetlight(i,14);
-streetlight(14,i);
-}
-
-// ===================================
 // TREES
-// ===================================
+function tree(x, z) {
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.3, 0.4, 3),
+    new THREE.MeshStandardMaterial({color: 0x79502c})
+  );
+  trunk.position.set(x, 1.5, z);
+  scene.add(trunk);
 
-function tree(x,z){
-
-const trunk=new THREE.Mesh(
-new THREE.CylinderGeometry(.2,.35,3,12),
-material(0x63412a)
-);
-
-trunk.position.set(x,1.5,z);
-scene.add(trunk);
-
-const leaves=new THREE.Mesh(
-new THREE.SphereGeometry(2.3,16,16),
-material(0x315b39)
-);
-
-leaves.position.set(x,4,z);
-leaves.castShadow=true;
-scene.add(leaves);
+  const leaves = new THREE.Mesh(
+    new THREE.SphereGeometry(1.8, 12, 12),
+    new THREE.MeshStandardMaterial({color: 0x23763b})
+  );
+  leaves.position.set(x, 3.8, z);
+  scene.add(leaves);
 }
 
-for(let i=0;i<50;i++){
-let x=Math.random()*260-130;
-let z=Math.random()*260-130;
-
-if(Math.abs(x)<20||Math.abs(z)<20)continue;
-tree(x,z);
+for (let i = -80; i <= 80; i += 12) {
+  tree(-12, i);
+  tree(12, i);
 }
 
-// ===================================
-// PLAYER CHARACTER
-// ===================================
-
-const player=new THREE.Group();
+// PLAYER AVATAR
+const player = new THREE.Group();
 scene.add(player);
 
-const skin=material(0x986747,.9);
-const shirt=material(0x252c3a);
-const pants=material(0x202126);
-const shoe=material(0x111111);
-const hair=material(0x17120f);
+const skin = new THREE.MeshStandardMaterial({color: 0x9b623f});
+const shirt = new THREE.MeshStandardMaterial({color: 0x244c9b});
+const trousers = new THREE.MeshStandardMaterial({color: 0x252a35});
+const shoes = new THREE.MeshStandardMaterial({color: 0x151515});
 
-function part(parent,geometry,mat,x,y,z){
-const m=new THREE.Mesh(geometry,mat);
-m.position.set(x,y,z);
-m.castShadow=true;
-m.receiveShadow=true;
-parent.add(m);
-return m;
-}
-
-// Neck
-part(player,new THREE.CylinderGeometry(.13,.16,.25,16),
-skin,0,2.65,0);
-
-// Head
-part(player,new THREE.SphereGeometry(.25,24,24),
-skin,0,3,0);
-
-// Hair
-part(player,new THREE.SphereGeometry(.252,24,16,0,Math.PI*2,0,Math.PI*.55),
-hair,0,3.08,0);
-
-// Eyes
-const eyes=material(0x211a16);
-
-part(player,new THREE.SphereGeometry(.027,12,12),
-eyes,-.09,3.03,.22);
-
-part(player,new THREE.SphereGeometry(.027,12,12),
-eyes,.09,3.03,.22);
-
-// Nose
-part(player,new THREE.SphereGeometry(.045,12,12),
-skin,0,2.97,.25);
-
-// Torso
-part(player,new THREE.CapsuleGeometry(.34,.85,8,16),
-shirt,0,2.02,0);
-
-// Arms
-const leftArm=new THREE.Group();
-leftArm.position.set(-.4,2.35,0);
-player.add(leftArm);
-
-part(leftArm,new THREE.CapsuleGeometry(.11,.5,6,12),
-shirt,0,-.3,0);
-
-part(leftArm,new THREE.CapsuleGeometry(.085,.45,6,12),
-skin,0,-.8,0);
-
-part(leftArm,new THREE.SphereGeometry(.1,12,12),
-skin,0,-1.08,0);
-
-const rightArm=leftArm.clone();
-rightArm.position.x=.4;
-player.add(rightArm);
-
-// Legs
-const leftLeg=new THREE.Group();
-leftLeg.position.set(-.16,1.4,0);
-player.add(leftLeg);
-
-part(leftLeg,new THREE.CapsuleGeometry(.13,.55,6,12),
-pants,0,-.35,0);
-
-part(leftLeg,new THREE.CapsuleGeometry(.1,.45,6,12),
-pants,0,-.85,0);
-
-part(leftLeg,new THREE.BoxGeometry(.24,.14,.42),
-shoe,0,-1.12,.1);
-
-const rightLeg=leftLeg.clone();
-rightLeg.position.x=.16;
-player.add(rightLeg);
-
-player.position.set(0,0,10);
-
-// ===================================
-// OPTIONAL REAL 3D CHARACTER MODEL
-// ===================================
-
-// Add a file named player.glb to your project
-// to replace the temporary character.
-
-const loader=new GLTFLoader();
-
-loader.load(
-'./player.glb',
-(gltf)=>{
-const model=gltf.scene;
-
-model.scale.setScalar(1);
-model.position.set(0,0,0);
-
-model.traverse(obj=>{
-if(obj.isMesh){
-obj.castShadow=true;
-obj.receiveShadow=true;
-}
-});
-
-player.add(model);
-
-// Hide temporary character
-leftArm.visible=false;
-rightArm.visible=false;
-leftLeg.visible=false;
-rightLeg.visible=false;
-
-player.children.forEach(child=>{
-if(child!==model &&
-child!==leftArm &&
-child!==rightArm &&
-child!==leftLeg &&
-child!==rightLeg){
-child.visible=false;
-}
-});
-
-console.log("Real character loaded!");
-},
-undefined,
-(error)=>{
-console.log("Using temporary character. Add player.glb for a realistic model.");
-}
+// BODY
+const body = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.42, 0.75, 6, 12),
+  shirt
 );
+body.position.y = 1.45;
+body.castShadow = true;
+player.add(body);
 
-// ===================================
-// BUILDINGS AND LOCATIONS
-// ===================================
-
-building(-15,25,13,8,12,0xc5a77e);
-building(25,-15,13,8,12,0x345a78);
-building(-35,-25,15,12,14,0x777b80);
-
-// ===================================
-// GAME SYSTEM
-// ===================================
-
-let money=1000;
-let job="Unemployed";
-let minutes=480;
-
-const keys={};
-
-const moneyDisplay=document.getElementById("money");
-const jobDisplay=document.getElementById("job");
-const timeDisplay=document.getElementById("time");
-
-function notify(text){
-const n=document.getElementById("notice");
-n.textContent=text;
-n.style.display="block";
-clearTimeout(window.noticeTimer);
-window.noticeTimer=setTimeout(()=>{
-n.style.display="none";
-},2500);
-}
-
-function interact(){
-
-const x=player.position.x;
-const z=player.position.z;
-const distance=(a,b)=>Math.hypot(x-a,z-b);
-
-if(distance(-15,25)<14){
-notify("Welcome home!");
-}
-else if(distance(25,-15)<14){
-if(money>=20){
-money-=20;
-notify("Groceries purchased: $20");
-}else notify("Not enough money!");
-}
-else if(distance(-35,-25)<16){
-if(job==="Unemployed"){
-job="Office Worker";
-notify("You got an office job!");
-}else{
-money+=100;
-notify("You earned $100!");
-}
-}else{
-notify("Explore the city!");
-}
-
-moneyDisplay.textContent=money;
-jobDisplay.textContent=job;
-}
-
-document.getElementById("action").onclick=interact;
-
-// ===================================
-// CONTROLS
-// ===================================
-
-addEventListener("keydown",e=>{
-keys[e.key.toLowerCase()]=true;
-if(e.key.toLowerCase()==="e")interact();
-});
-
-addEventListener("keyup",e=>{
-keys[e.key.toLowerCase()]=false;
-});
-
-document.querySelectorAll("[data-key]").forEach(b=>{
-const k=b.dataset.key;
-
-b.addEventListener("pointerdown",e=>{
-e.preventDefault();
-keys[k]=true;
-});
-
-["pointerup","pointerleave","pointercancel"].forEach(event=>{
-b.addEventListener(event,()=>{
-keys[k]=false;
-});
-});
-});
-
-// ===================================
-// CAMERA AND ANIMATION
-// ===================================
-
-const clock=new THREE.Clock();
-let walk=0;
-
-camera.position.set(0,8,22);
-
-function animate(){
-
-requestAnimationFrame(animate);
-
-const dt=Math.min(clock.getDelta(),.05);
-
-let dx=0,dz=0;
-
-if(keys.w||keys.arrowup)dz--;
-if(keys.s||keys.arrowdown)dz++;
-if(keys.a||keys.arrowleft)dx--;
-if(keys.d||keys.arrowright)dx++;
-
-if(dx||dz){
-
-const length=Math.hypot(dx,dz);
-dx/=length;
-dz/=length;
-
-const speed=keys.shift?9:4.5;
-
-player.position.x+=dx*speed*dt;
-player.position.z+=dz*speed*dt;
-
-player.rotation.y=Math.atan2(dx,dz);
-
-walk+=dt*9;
-
-leftLeg.rotation.x=Math.sin(walk)*.5;
-rightLeg.rotation.x=-Math.sin(walk)*.5;
-leftArm.rotation.x=-Math.sin(walk)*.35;
-rightArm.rotation.x=Math.sin(walk)*.35;
-
-}else{
-leftLeg.rotation.x=0;
-rightLeg.rotation.x=0;
-leftArm.rotation.x=0;
-rightArm.rotation.x=0;
-}
-
-// Boundaries
-player.position.x=THREE.MathUtils.clamp(player.position.x,-185,185);
-player.position.z=THREE.MathUtils.clamp(player.position.z,-185,185);
-
-// Camera follow
-const target=new THREE.Vector3(
-player.position.x,
-player.position.y+6,
-player.position.z+11
+// HEAD
+const head = new THREE.Mesh(
+  new THREE.SphereGeometry(0.32, 24, 24),
+  skin
 );
+head.position.y = 2.45;
+head.castShadow = true;
+player.add(head);
 
-camera.position.lerp(target,dt*3.5);
-camera.lookAt(
-player.position.x,
-player.position.y+1.5,
-player.position.z
+// HAIR
+const hair = new THREE.Mesh(
+  new THREE.SphereGeometry(0.33, 20, 16, 0, Math.PI*2, 0, Math.PI/2),
+  new THREE.MeshStandardMaterial({color: 0x17110e})
 );
+hair.position.y = 2.55;
+player.add(hair);
 
-// Time
-minutes+=dt*1.5;
-if(minutes>=1440)minutes=0;
-
-const hour=Math.floor(minutes/60);
-const minute=Math.floor(minutes%60);
-
-const suffix=hour>=12?"PM":"AM";
-const displayHour=hour%12||12;
-
-timeDisplay.textContent=
-String(displayHour).padStart(2,"0")+":"+
-String(minute).padStart(2,"0")+" "+suffix;
-
-const night=hour>=19||hour<6;
-
-scene.background.set(night?0x172333:0x91a8b8);
-scene.fog.color.copy(scene.background);
-sunlight.intensity=night?.4:3;
-
-renderer.render(scene,camera);
+// ARMS AND LEGS
+function limb(x, y, length, material, radius) {
+  const part = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius, length, 12),
+    material
+  );
+  part.position.set(x, y, 0);
+  part.castShadow = true;
+  player.add(part);
+  return part;
 }
 
+const leftArm = limb(-0.55, 1.45, 0.9, skin, 0.13);
+const rightArm = limb(0.55, 1.45, 0.9, skin, 0.13);
+const leftLeg = limb(-0.22, 0.52, 0.9, trousers, 0.17);
+const rightLeg = limb(0.22, 0.52, 0.9, trousers, 0.17);
+
+const leftShoe = new THREE.Mesh(
+  new THREE.BoxGeometry(0.35, 0.18, 0.55), shoes
+);
+leftShoe.position.set(-0.22, 0.1, -0.1);
+player.add(leftShoe);
+
+const rightShoe = leftShoe.clone();
+rightShoe.position.x = 0.22;
+player.add(rightShoe);
+
+// PLAYER MOVEMENT
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+});
+window.addEventListener('keyup', e => {
+  keys[e.key.toLowerCase()] = false;
+});
+
+let walking = false;
+let walkTime = 0;
+
+function updatePlayer(delta) {
+  let dx = 0;
+  let dz = 0;
+
+  if (keys['w'] || keys['arrowup']) dz -= 1;
+  if (keys['s'] || keys['arrowdown']) dz += 1;
+  if (keys['a'] || keys['arrowleft']) dx -= 1;
+  if (keys['d'] || keys['arrowright']) dx += 1;
+
+  walking = dx !== 0 || dz !== 0;
+
+  if (walking) {
+    const length = Math.hypot(dx, dz);
+    dx /= length;
+    dz /= length;
+
+    const speed = 7;
+    player.position.x += dx * speed * delta;
+    player.position.z += dz * speed * delta;
+
+    player.rotation.y = Math.atan2(dx, dz);
+    walkTime += delta * 10;
+
+    leftArm.rotation.x = Math.sin(walkTime) * 0.6;
+    rightArm.rotation.x = -Math.sin(walkTime) * 0.6;
+    leftLeg.rotation.x = -Math.sin(walkTime) * 0.5;
+    rightLeg.rotation.x = Math.sin(walkTime) * 0.5;
+
+    document.getElementById('status').textContent =
+      'Walking around the city';
+  } else {
+    leftArm.rotation.x = 0;
+    rightArm.rotation.x = 0;
+    leftLeg.rotation.x = 0;
+    rightLeg.rotation.x = 0;
+    document.getElementById('status').textContent =
+      'Exploring the city';
+  }
+
+  // Keep player in the city area
+  player.position.x = THREE.MathUtils.clamp(player.position.x, -120, 120);
+  player.position.z = THREE.MathUtils.clamp(player.position.z, -140, 140);
+}
+
+// CAMERA FOLLOW
+function updateCamera() {
+  const behind = new THREE.Vector3(0, 5, 9);
+  behind.applyAxisAngle(new THREE.Vector3(0,1,0), player.rotation.y);
+  const target = player.position.clone().add(behind);
+
+  camera.position.lerp(target, 0.09);
+  camera.lookAt(
+    player.position.x,
+    player.position.y + 1.5,
+    player.position.z
+  );
+}
+
+// GAME LOOP
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const delta = Math.min(clock.getDelta(), 0.05);
+
+  updatePlayer(delta);
+  updateCamera();
+
+  renderer.render(scene, camera);
+}
 animate();
 
-// ===================================
 // RESIZE
-// ===================================
-
-addEventListener("resize",()=>{
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
 });
-
-notify("Welcome to MAFIA LIFE!");
-
 </script>
 </body>
 </html>
